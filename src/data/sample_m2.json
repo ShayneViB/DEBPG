@@ -1,0 +1,1363 @@
+{
+  "rows": [
+    {
+      "issue_date": "2053-12-29",
+      "target_date": "2054-01-01",
+      "lead_h": 72,
+      "fc_lo": 130,
+      "fc_hi": 160,
+      "fc_level": "轻-中",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 92,
+      "obs_level": "良",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2053-12-30",
+      "target_date": "2054-01-01",
+      "lead_h": 48,
+      "fc_lo": 100,
+      "fc_hi": 130,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 92,
+      "obs_level": "良",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2053-12-31",
+      "target_date": "2054-01-01",
+      "lead_h": 24,
+      "fc_lo": 110,
+      "fc_hi": 140,
+      "fc_level": "轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 92,
+      "obs_level": "良",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2053-12-30",
+      "target_date": "2054-01-02",
+      "lead_h": 72,
+      "fc_lo": 115,
+      "fc_hi": 145,
+      "fc_level": "轻",
+      "fc_primary": "PM2.5",
+      "obs_aqi": 136,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2053-12-31",
+      "target_date": "2054-01-02",
+      "lead_h": 48,
+      "fc_lo": 115,
+      "fc_hi": 145,
+      "fc_level": "轻",
+      "fc_primary": "PM2.5",
+      "obs_aqi": 136,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-01",
+      "target_date": "2054-01-02",
+      "lead_h": 24,
+      "fc_lo": 85,
+      "fc_hi": 115,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 136,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2053-12-31",
+      "target_date": "2054-01-03",
+      "lead_h": 72,
+      "fc_lo": 125,
+      "fc_hi": 155,
+      "fc_level": "轻-中",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 152,
+      "obs_level": "中",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-01",
+      "target_date": "2054-01-03",
+      "lead_h": 48,
+      "fc_lo": 110,
+      "fc_hi": 140,
+      "fc_level": "轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 152,
+      "obs_level": "中",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-02",
+      "target_date": "2054-01-03",
+      "lead_h": 24,
+      "fc_lo": 125,
+      "fc_hi": 155,
+      "fc_level": "轻-中",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 152,
+      "obs_level": "中",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-01",
+      "target_date": "2054-01-04",
+      "lead_h": 72,
+      "fc_lo": 85,
+      "fc_hi": 115,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 86,
+      "obs_level": "良",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-02",
+      "target_date": "2054-01-04",
+      "lead_h": 48,
+      "fc_lo": 90,
+      "fc_hi": 120,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 86,
+      "obs_level": "良",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-03",
+      "target_date": "2054-01-04",
+      "lead_h": 24,
+      "fc_lo": 85,
+      "fc_hi": 115,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 86,
+      "obs_level": "良",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-02",
+      "target_date": "2054-01-05",
+      "lead_h": 72,
+      "fc_lo": 60,
+      "fc_hi": 90,
+      "fc_level": "良",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 56,
+      "obs_level": "良",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-03",
+      "target_date": "2054-01-05",
+      "lead_h": 48,
+      "fc_lo": 60,
+      "fc_hi": 90,
+      "fc_level": "良",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 56,
+      "obs_level": "良",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-04",
+      "target_date": "2054-01-05",
+      "lead_h": 24,
+      "fc_lo": 50,
+      "fc_hi": 80,
+      "fc_level": "优-良",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 56,
+      "obs_level": "良",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-03",
+      "target_date": "2054-01-06",
+      "lead_h": 72,
+      "fc_lo": 50,
+      "fc_hi": 80,
+      "fc_level": "优-良",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 43,
+      "obs_level": "优",
+      "obs_primary": "-"
+    },
+    {
+      "issue_date": "2054-01-04",
+      "target_date": "2054-01-06",
+      "lead_h": 48,
+      "fc_lo": 50,
+      "fc_hi": 80,
+      "fc_level": "优-良",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 43,
+      "obs_level": "优",
+      "obs_primary": "-"
+    },
+    {
+      "issue_date": "2054-01-05",
+      "target_date": "2054-01-06",
+      "lead_h": 24,
+      "fc_lo": 50,
+      "fc_hi": 80,
+      "fc_level": "优-良",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 43,
+      "obs_level": "优",
+      "obs_primary": "-"
+    },
+    {
+      "issue_date": "2054-01-04",
+      "target_date": "2054-01-07",
+      "lead_h": 72,
+      "fc_lo": 50,
+      "fc_hi": 80,
+      "fc_level": "优-良",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 57,
+      "obs_level": "良",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-05",
+      "target_date": "2054-01-07",
+      "lead_h": 48,
+      "fc_lo": 55,
+      "fc_hi": 85,
+      "fc_level": "良",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 57,
+      "obs_level": "良",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-06",
+      "target_date": "2054-01-07",
+      "lead_h": 24,
+      "fc_lo": 50,
+      "fc_hi": 80,
+      "fc_level": "优-良",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 57,
+      "obs_level": "良",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-05",
+      "target_date": "2054-01-08",
+      "lead_h": 72,
+      "fc_lo": 65,
+      "fc_hi": 95,
+      "fc_level": "良",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 67,
+      "obs_level": "良",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-06",
+      "target_date": "2054-01-08",
+      "lead_h": 48,
+      "fc_lo": 65,
+      "fc_hi": 95,
+      "fc_level": "良",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 67,
+      "obs_level": "良",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-07",
+      "target_date": "2054-01-08",
+      "lead_h": 24,
+      "fc_lo": 65,
+      "fc_hi": 95,
+      "fc_level": "良",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 67,
+      "obs_level": "良",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-06",
+      "target_date": "2054-01-09",
+      "lead_h": 72,
+      "fc_lo": 100,
+      "fc_hi": 130,
+      "fc_level": "良-轻",
+      "fc_primary": "PM10,PM2.5",
+      "obs_aqi": 65,
+      "obs_level": "良",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-07",
+      "target_date": "2054-01-09",
+      "lead_h": 48,
+      "fc_lo": 90,
+      "fc_hi": 120,
+      "fc_level": "良-轻",
+      "fc_primary": "PM10,PM2.5",
+      "obs_aqi": 65,
+      "obs_level": "良",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-08",
+      "target_date": "2054-01-09",
+      "lead_h": 24,
+      "fc_lo": 95,
+      "fc_hi": 125,
+      "fc_level": "良-轻",
+      "fc_primary": "PM10,PM2.5",
+      "obs_aqi": 65,
+      "obs_level": "良",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-07",
+      "target_date": "2054-01-10",
+      "lead_h": 72,
+      "fc_lo": 85,
+      "fc_hi": 115,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 73,
+      "obs_level": "良",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-08",
+      "target_date": "2054-01-10",
+      "lead_h": 48,
+      "fc_lo": 80,
+      "fc_hi": 110,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 73,
+      "obs_level": "良",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-09",
+      "target_date": "2054-01-10",
+      "lead_h": 24,
+      "fc_lo": 60,
+      "fc_hi": 90,
+      "fc_level": "良",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 73,
+      "obs_level": "良",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-08",
+      "target_date": "2054-01-11",
+      "lead_h": 72,
+      "fc_lo": 85,
+      "fc_hi": 115,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 76,
+      "obs_level": "良",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-09",
+      "target_date": "2054-01-11",
+      "lead_h": 48,
+      "fc_lo": 80,
+      "fc_hi": 110,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 76,
+      "obs_level": "良",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-10",
+      "target_date": "2054-01-11",
+      "lead_h": 24,
+      "fc_lo": 70,
+      "fc_hi": 100,
+      "fc_level": "良",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 76,
+      "obs_level": "良",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-09",
+      "target_date": "2054-01-12",
+      "lead_h": 72,
+      "fc_lo": 75,
+      "fc_hi": 105,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 75,
+      "obs_level": "良",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-10",
+      "target_date": "2054-01-12",
+      "lead_h": 48,
+      "fc_lo": 75,
+      "fc_hi": 105,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 75,
+      "obs_level": "良",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-11",
+      "target_date": "2054-01-12",
+      "lead_h": 24,
+      "fc_lo": 75,
+      "fc_hi": 105,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 75,
+      "obs_level": "良",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-10",
+      "target_date": "2054-01-13",
+      "lead_h": 72,
+      "fc_lo": 90,
+      "fc_hi": 120,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 92,
+      "obs_level": "良",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-11",
+      "target_date": "2054-01-13",
+      "lead_h": 48,
+      "fc_lo": 90,
+      "fc_hi": 120,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 92,
+      "obs_level": "良",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-12",
+      "target_date": "2054-01-13",
+      "lead_h": 24,
+      "fc_lo": 70,
+      "fc_hi": 100,
+      "fc_level": "良",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 92,
+      "obs_level": "良",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-11",
+      "target_date": "2054-01-14",
+      "lead_h": 72,
+      "fc_lo": 75,
+      "fc_hi": 105,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 122,
+      "obs_level": "轻",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-12",
+      "target_date": "2054-01-14",
+      "lead_h": 48,
+      "fc_lo": 75,
+      "fc_hi": 105,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 122,
+      "obs_level": "轻",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-13",
+      "target_date": "2054-01-14",
+      "lead_h": 24,
+      "fc_lo": 75,
+      "fc_hi": 105,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 122,
+      "obs_level": "轻",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-12",
+      "target_date": "2054-01-15",
+      "lead_h": 72,
+      "fc_lo": 80,
+      "fc_hi": 110,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 119,
+      "obs_level": "轻",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-13",
+      "target_date": "2054-01-15",
+      "lead_h": 48,
+      "fc_lo": 80,
+      "fc_hi": 110,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 119,
+      "obs_level": "轻",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-14",
+      "target_date": "2054-01-15",
+      "lead_h": 24,
+      "fc_lo": 80,
+      "fc_hi": 110,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 119,
+      "obs_level": "轻",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-13",
+      "target_date": "2054-01-16",
+      "lead_h": 72,
+      "fc_lo": 80,
+      "fc_hi": 110,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 111,
+      "obs_level": "轻",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-14",
+      "target_date": "2054-01-16",
+      "lead_h": 48,
+      "fc_lo": 80,
+      "fc_hi": 110,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 111,
+      "obs_level": "轻",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-15",
+      "target_date": "2054-01-16",
+      "lead_h": 24,
+      "fc_lo": 90,
+      "fc_hi": 120,
+      "fc_level": "良-轻",
+      "fc_primary": "PM10,PM2.5",
+      "obs_aqi": 111,
+      "obs_level": "轻",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-14",
+      "target_date": "2054-01-17",
+      "lead_h": 72,
+      "fc_lo": 85,
+      "fc_hi": 115,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 114,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-15",
+      "target_date": "2054-01-17",
+      "lead_h": 48,
+      "fc_lo": 90,
+      "fc_hi": 120,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 114,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-16",
+      "target_date": "2054-01-17",
+      "lead_h": 24,
+      "fc_lo": 95,
+      "fc_hi": 125,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 114,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-15",
+      "target_date": "2054-01-18",
+      "lead_h": 72,
+      "fc_lo": 100,
+      "fc_hi": 130,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 139,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-16",
+      "target_date": "2054-01-18",
+      "lead_h": 48,
+      "fc_lo": 100,
+      "fc_hi": 130,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 139,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-17",
+      "target_date": "2054-01-18",
+      "lead_h": 24,
+      "fc_lo": 100,
+      "fc_hi": 130,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 139,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-16",
+      "target_date": "2054-01-19",
+      "lead_h": 72,
+      "fc_lo": 70,
+      "fc_hi": 100,
+      "fc_level": "良",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 63,
+      "obs_level": "良",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-17",
+      "target_date": "2054-01-19",
+      "lead_h": 48,
+      "fc_lo": 70,
+      "fc_hi": 100,
+      "fc_level": "良",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 63,
+      "obs_level": "良",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-18",
+      "target_date": "2054-01-19",
+      "lead_h": 24,
+      "fc_lo": 60,
+      "fc_hi": 90,
+      "fc_level": "良",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 63,
+      "obs_level": "良",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-17",
+      "target_date": "2054-01-20",
+      "lead_h": 72,
+      "fc_lo": 80,
+      "fc_hi": 110,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 34,
+      "obs_level": "优",
+      "obs_primary": "-"
+    },
+    {
+      "issue_date": "2054-01-18",
+      "target_date": "2054-01-20",
+      "lead_h": 48,
+      "fc_lo": 75,
+      "fc_hi": 105,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 34,
+      "obs_level": "优",
+      "obs_primary": "-"
+    },
+    {
+      "issue_date": "2054-01-19",
+      "target_date": "2054-01-20",
+      "lead_h": 24,
+      "fc_lo": 45,
+      "fc_hi": 75,
+      "fc_level": "优-良",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 34,
+      "obs_level": "优",
+      "obs_primary": "-"
+    },
+    {
+      "issue_date": "2054-01-18",
+      "target_date": "2054-01-21",
+      "lead_h": 72,
+      "fc_lo": 85,
+      "fc_hi": 115,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 66,
+      "obs_level": "良",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-19",
+      "target_date": "2054-01-21",
+      "lead_h": 48,
+      "fc_lo": 65,
+      "fc_hi": 95,
+      "fc_level": "良",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 66,
+      "obs_level": "良",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-20",
+      "target_date": "2054-01-21",
+      "lead_h": 24,
+      "fc_lo": 55,
+      "fc_hi": 85,
+      "fc_level": "良",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 66,
+      "obs_level": "良",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-19",
+      "target_date": "2054-01-22",
+      "lead_h": 72,
+      "fc_lo": 100,
+      "fc_hi": 130,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 118,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-20",
+      "target_date": "2054-01-22",
+      "lead_h": 48,
+      "fc_lo": 90,
+      "fc_hi": 120,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 118,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-21",
+      "target_date": "2054-01-22",
+      "lead_h": 24,
+      "fc_lo": 90,
+      "fc_hi": 120,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 118,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-20",
+      "target_date": "2054-01-23",
+      "lead_h": 72,
+      "fc_lo": 125,
+      "fc_hi": 155,
+      "fc_level": "轻-中",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 156,
+      "obs_level": "中",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-21",
+      "target_date": "2054-01-23",
+      "lead_h": 48,
+      "fc_lo": 115,
+      "fc_hi": 145,
+      "fc_level": "轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 156,
+      "obs_level": "中",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-22",
+      "target_date": "2054-01-23",
+      "lead_h": 24,
+      "fc_lo": 120,
+      "fc_hi": 150,
+      "fc_level": "轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 156,
+      "obs_level": "中",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-21",
+      "target_date": "2054-01-24",
+      "lead_h": 72,
+      "fc_lo": 125,
+      "fc_hi": 155,
+      "fc_level": "轻-中",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 188,
+      "obs_level": "中",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-22",
+      "target_date": "2054-01-24",
+      "lead_h": 48,
+      "fc_lo": 125,
+      "fc_hi": 155,
+      "fc_level": "轻-中",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 188,
+      "obs_level": "中",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-23",
+      "target_date": "2054-01-24",
+      "lead_h": 24,
+      "fc_lo": 125,
+      "fc_hi": 155,
+      "fc_level": "轻-中",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 188,
+      "obs_level": "中",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-22",
+      "target_date": "2054-01-25",
+      "lead_h": 72,
+      "fc_lo": 130,
+      "fc_hi": 160,
+      "fc_level": "轻-中",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 195,
+      "obs_level": "中",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-23",
+      "target_date": "2054-01-25",
+      "lead_h": 48,
+      "fc_lo": 155,
+      "fc_hi": 205,
+      "fc_level": "中-重",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 195,
+      "obs_level": "中",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-24",
+      "target_date": "2054-01-25",
+      "lead_h": 24,
+      "fc_lo": 175,
+      "fc_hi": 225,
+      "fc_level": "中-重",
+      "fc_primary": "PM2.5",
+      "obs_aqi": 195,
+      "obs_level": "中",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-23",
+      "target_date": "2054-01-26",
+      "lead_h": 72,
+      "fc_lo": 135,
+      "fc_hi": 165,
+      "fc_level": "轻-中",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 142,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-24",
+      "target_date": "2054-01-26",
+      "lead_h": 48,
+      "fc_lo": 150,
+      "fc_hi": 180,
+      "fc_level": "轻-中",
+      "fc_primary": "PM2.5",
+      "obs_aqi": 142,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-25",
+      "target_date": "2054-01-26",
+      "lead_h": 24,
+      "fc_lo": 155,
+      "fc_hi": 205,
+      "fc_level": "中-重",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 142,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-24",
+      "target_date": "2054-01-27",
+      "lead_h": 72,
+      "fc_lo": 160,
+      "fc_hi": 190,
+      "fc_level": "中",
+      "fc_primary": "PM2.5",
+      "obs_aqi": 160,
+      "obs_level": "中",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-25",
+      "target_date": "2054-01-27",
+      "lead_h": 48,
+      "fc_lo": 160,
+      "fc_hi": 190,
+      "fc_level": "中",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 160,
+      "obs_level": "中",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-26",
+      "target_date": "2054-01-27",
+      "lead_h": 24,
+      "fc_lo": 165,
+      "fc_hi": 215,
+      "fc_level": "中-重",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 160,
+      "obs_level": "中",
+      "obs_primary": "PM10"
+    },
+    {
+      "issue_date": "2054-01-25",
+      "target_date": "2054-01-28",
+      "lead_h": 72,
+      "fc_lo": 155,
+      "fc_hi": 205,
+      "fc_level": "中-重",
+      "fc_primary": "PM2.5",
+      "obs_aqi": 166,
+      "obs_level": "中",
+      "obs_primary": "PM10,PM2.5"
+    },
+    {
+      "issue_date": "2054-01-26",
+      "target_date": "2054-01-28",
+      "lead_h": 48,
+      "fc_lo": 180,
+      "fc_hi": 230,
+      "fc_level": "中-重",
+      "fc_primary": "PM2.5",
+      "obs_aqi": 166,
+      "obs_level": "中",
+      "obs_primary": "PM10,PM2.5"
+    },
+    {
+      "issue_date": "2054-01-27",
+      "target_date": "2054-01-28",
+      "lead_h": 24,
+      "fc_lo": 170,
+      "fc_hi": 220,
+      "fc_level": "中-重",
+      "fc_primary": "PM2.5",
+      "obs_aqi": 166,
+      "obs_level": "中",
+      "obs_primary": "PM10,PM2.5"
+    },
+    {
+      "issue_date": "2054-01-26",
+      "target_date": "2054-01-29",
+      "lead_h": 72,
+      "fc_lo": 130,
+      "fc_hi": 160,
+      "fc_level": "轻-中",
+      "fc_primary": "PM2.5",
+      "obs_aqi": 147,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-27",
+      "target_date": "2054-01-29",
+      "lead_h": 48,
+      "fc_lo": 135,
+      "fc_hi": 165,
+      "fc_level": "轻-中",
+      "fc_primary": "PM2.5",
+      "obs_aqi": 147,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-28",
+      "target_date": "2054-01-29",
+      "lead_h": 24,
+      "fc_lo": 110,
+      "fc_hi": 140,
+      "fc_level": "轻",
+      "fc_primary": "PM2.5",
+      "obs_aqi": 147,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-27",
+      "target_date": "2054-01-30",
+      "lead_h": 72,
+      "fc_lo": 75,
+      "fc_hi": 105,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 142,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-28",
+      "target_date": "2054-01-30",
+      "lead_h": 48,
+      "fc_lo": 75,
+      "fc_hi": 105,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 142,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-29",
+      "target_date": "2054-01-30",
+      "lead_h": 24,
+      "fc_lo": 75,
+      "fc_hi": 105,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 142,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-28",
+      "target_date": "2054-01-31",
+      "lead_h": 72,
+      "fc_lo": 65,
+      "fc_hi": 95,
+      "fc_level": "良",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 134,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-29",
+      "target_date": "2054-01-31",
+      "lead_h": 48,
+      "fc_lo": 65,
+      "fc_hi": 95,
+      "fc_level": "良",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 134,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5"
+    },
+    {
+      "issue_date": "2054-01-30",
+      "target_date": "2054-01-31",
+      "lead_h": 24,
+      "fc_lo": 130,
+      "fc_hi": 160,
+      "fc_level": "轻-中",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 134,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5"
+    }
+  ],
+  "groups": {
+    "24": {
+      "all": {
+        "N": 31,
+        "range_misses": {
+          "优良日": {
+            "偏高": 4,
+            "偏低": 0
+          },
+          "污染日": {
+            "偏高": 1,
+            "偏低": 6
+          }
+        },
+        "published_exceeds": 5,
+        "level": {
+          "n": 31,
+          "pct": 96.7741935483871
+        },
+        "aqi": {
+          "n": 31,
+          "pct": 64.51612903225806
+        },
+        "primary": {
+          "n": 29,
+          "pct": 100.0
+        },
+        "high": {
+          "n": 31,
+          "pct": 3.225806451612903
+        },
+        "low": {
+          "n": 31,
+          "pct": 0.0
+        },
+        "cross": {
+          "n": 31,
+          "pct": 70.96774193548387
+        }
+      },
+      "polluted": {
+        "N": 17,
+        "range_misses": {
+          "优良日": {
+            "偏高": 0,
+            "偏低": 0
+          },
+          "污染日": {
+            "偏高": 1,
+            "偏低": 6
+          }
+        },
+        "published_exceeds": 0,
+        "level": {
+          "n": 17,
+          "pct": 100.0
+        },
+        "aqi": {
+          "n": 17,
+          "pct": 58.8235294117647
+        },
+        "primary": {
+          "n": 17,
+          "pct": 100.0
+        },
+        "high": {
+          "n": 17,
+          "pct": 0.0
+        },
+        "low": {
+          "n": 17,
+          "pct": 0.0
+        },
+        "cross": {
+          "n": 17,
+          "pct": 88.23529411764706
+        },
+        "insufficient": false
+      }
+    },
+    "48": {
+      "all": {
+        "N": 31,
+        "range_misses": {
+          "优良日": {
+            "偏高": 6,
+            "偏低": 0
+          },
+          "污染日": {
+            "偏高": 0,
+            "偏低": 7
+          }
+        },
+        "published_exceeds": 2,
+        "level": {
+          "n": 31,
+          "pct": 87.09677419354838
+        },
+        "aqi": {
+          "n": 31,
+          "pct": 58.064516129032256
+        },
+        "primary": {
+          "n": 29,
+          "pct": 100.0
+        },
+        "high": {
+          "n": 31,
+          "pct": 6.451612903225806
+        },
+        "low": {
+          "n": 31,
+          "pct": 6.451612903225806
+        },
+        "cross": {
+          "n": 31,
+          "pct": 67.74193548387096
+        }
+      },
+      "polluted": {
+        "N": 17,
+        "range_misses": {
+          "优良日": {
+            "偏高": 0,
+            "偏低": 0
+          },
+          "污染日": {
+            "偏高": 0,
+            "偏低": 7
+          }
+        },
+        "published_exceeds": 0,
+        "level": {
+          "n": 17,
+          "pct": 88.23529411764706
+        },
+        "aqi": {
+          "n": 17,
+          "pct": 58.8235294117647
+        },
+        "primary": {
+          "n": 17,
+          "pct": 100.0
+        },
+        "high": {
+          "n": 17,
+          "pct": 0.0
+        },
+        "low": {
+          "n": 17,
+          "pct": 11.764705882352942
+        },
+        "cross": {
+          "n": 17,
+          "pct": 70.58823529411765
+        },
+        "insufficient": false
+      }
+    },
+    "72": {
+      "all": {
+        "N": 31,
+        "range_misses": {
+          "优良日": {
+            "偏高": 9,
+            "偏低": 0
+          },
+          "污染日": {
+            "偏高": 0,
+            "偏低": 7
+          }
+        },
+        "published_exceeds": 2,
+        "level": {
+          "n": 31,
+          "pct": 87.09677419354838
+        },
+        "aqi": {
+          "n": 31,
+          "pct": 48.38709677419355
+        },
+        "primary": {
+          "n": 29,
+          "pct": 96.55172413793103
+        },
+        "high": {
+          "n": 31,
+          "pct": 9.67741935483871
+        },
+        "low": {
+          "n": 31,
+          "pct": 3.225806451612903
+        },
+        "cross": {
+          "n": 31,
+          "pct": 80.64516129032258
+        }
+      },
+      "polluted": {
+        "N": 17,
+        "range_misses": {
+          "优良日": {
+            "偏高": 0,
+            "偏低": 0
+          },
+          "污染日": {
+            "偏高": 0,
+            "偏低": 7
+          }
+        },
+        "published_exceeds": 0,
+        "level": {
+          "n": 17,
+          "pct": 94.11764705882354
+        },
+        "aqi": {
+          "n": 17,
+          "pct": 58.8235294117647
+        },
+        "primary": {
+          "n": 17,
+          "pct": 94.11764705882354
+        },
+        "high": {
+          "n": 17,
+          "pct": 0.0
+        },
+        "low": {
+          "n": 17,
+          "pct": 5.882352941176471
+        },
+        "cross": {
+          "n": 17,
+          "pct": 82.3529411764706
+        },
+        "insufficient": false
+      }
+    }
+  },
+  "cross": {
+    "n": 93,
+    "pct": 73.11827956989248
+  }
+}

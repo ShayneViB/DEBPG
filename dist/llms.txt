@@ -1,20 +1,45 @@
-# 预报会商指令卡
+# GAO（Guidelines for Atmospheric Operations，空气质量业务指南）
 
-> 面向省级和地市级环境空气质量预报业务人员及驻场人员。每张卡对应一条领导指令，写明必用数据、标准图表、AI 研判提示词和交付话术。一期覆盖预报会商主线 11 张卡。图表标准为 HJ 633—2026。
+> 面向地市级和省级环境空气质量预报业务人员及驻场人员。每张卡对应一条领导指令，写明必用数据、标准图表、AI 研判提示词和交付话术。卡片按回答的频次编号：D 每天、W 每周会商、P 污染过程中、M 每月。一期先完成地市版。图表标准为 HJ 633—2026。
 
-## 指令卡
+## 地市版指令卡
 
-- [A1 未来一周空气质量怎么样？](index.html#a1)：会商汇报材料：回顾、形势、未来七日结论与刷色表。技能文件：[skills/A1.md](skills/A1.md)
-- [A2 冷空气、降水什么时候到？能不能清除？](index.html#a2)：关键节点表、扩散条件逐日研判表，加 3 至 4 页形势图。技能文件：[skills/A2.md](skills/A2.md)
-- [A3 全省哪些城市要重点盯？](index.html#a3)：多城市预报总表，加重点城市名单。技能文件：[skills/A3.md](skills/A3.md)
-- [A4 到月底还有几次过程？同比去年是好是坏？](index.html#a4)：中长期展望：过程次数、时段均值预估、同比判断、完成目标所需的剩余日均上限。技能文件：[skills/A4.md](skills/A4.md)
-- [B1 这轮污染什么时候来、多重、什么时候走？](index.html#b1)：过程要素表：起止时间、峰值、持续时长。技能文件：[skills/B1.md](skills/B1.md)
-- [B2 要不要启动预警？启动哪一级？](index.html#b2)：预警建议和逐条对照表。技能文件：[skills/B2.md](skills/B2.md)
-- [B3 什么时候可以解除？](index.html#b3)：解除时间建议。技能文件：[skills/B3.md](skills/B3.md)
-- [B4 这轮污染影响范围多大？会不会跨省？](index.html#b4)：影响范围与传输研判：涉及城市、来源构成、传输方向、联动建议。技能文件：[skills/B4.md](skills/B4.md)
-- [C1 昨天为什么报错了？](index.html#c1)：偏差原因说明。技能文件：[skills/C1.md](skills/C1.md)
-- [C2 哪个模式更可信？](index.html#c2)：主参考模式推荐。技能文件：[skills/C2.md](skills/C2.md)
-- [C3 我们的预报准确率怎么样？](index.html#c3)：阶段准确率统计。技能文件：[skills/C3.md](skills/C3.md)
+- [D1 今天为什么这么高？](index.html#city/d1)：过去 48 小时实况回顾和一句原因。技能文件：[skills/city/D1.md](skills/city/D1.md)
+- [D2 明天、后天怎么样？哪个时段最差？](index.html#city/d2)：未来 72 小时分时段预报表和一段分时段描述。技能文件：[skills/city/D2.md](skills/city/D2.md)
+- [D3 预报怎么又变了？](index.html#city/d3)：滚动起报对比表与一句变化说明。技能文件：[skills/city/D3.md](skills/city/D3.md)
+- [W1 上周报得准不准？](index.html#city/w1)：上周回顾表、一句总评；必要时附单日偏差复盘。技能文件：[skills/city/W1.md](skills/city/W1.md)
+- [W2 和往年同期比怎么样？按新标准会多几天污染？](index.html#city/w2)：近三年同期刷色表、同期气象对比、新旧标准差异。技能文件：[skills/city/W2.md](skills/city/W2.md)
+- [W3 未来十天天气帮不帮忙？冷空气、降水哪天到？](index.html#city/w3)：6 类要素形势页（每页一句结论）、关键节点表、扩散条件逐日判定表。技能文件：[skills/city/W3.md](skills/city/W3.md)
+- [W4 未来十天空气质量怎么样？](index.html#city/w4)：十天预报结论、模式与订正说明、刷色表、关注重点。技能文件：[skills/city/W4.md](skills/city/W4.md)
+- [P1 这轮污染什么时候来、多重、什么时候走？](index.html#city/p1)：过程要素表：起止时间、峰值、持续时长。技能文件：[skills/city/P1.md](skills/city/P1.md)
+- [P2 要不要启动预警？启动哪一级？](index.html#city/p2)：预警建议和逐条对照表。技能文件：[skills/city/P2.md](skills/city/P2.md)
+- [P3 什么时候可以解除？](index.html#city/p3)：解除时间建议。技能文件：[skills/city/P3.md](skills/city/P3.md)
+- [P4 是本地的还是传来的？影响范围多大？](index.html#city/p4)：影响范围与传输研判：涉及城市、来源构成、传输方向、联动建议。技能文件：[skills/city/P4.md](skills/city/P4.md)
+- [P5 是不是沙尘？沙尘过后多久能好？](index.html#city/p5)：沙尘判别依据、持续时间判断和应对口径。技能文件：[skills/city/P5.md](skills/city/P5.md)
+- [M1 这个月（今年）目标能不能完成？还有几次过程？](index.html#city/m1)：目标倒推表、分段展望、一段说明。技能文件：[skills/city/M1.md](skills/city/M1.md)
+- [M2 我们的预报准确率怎么样？](index.html#city/m2)：阶段准确率统计。技能文件：[skills/city/M2.md](skills/city/M2.md)
+- [M3 哪个模式更可信？](index.html#city/m3)：主参考模式推荐。技能文件：[skills/city/M3.md](skills/city/M3.md)
+
+## 省级版指令卡（建设中）
+
+- [W1 上周报得准不准？](index.html#prov/w1)：上周回顾表、一句总评；必要时附单日偏差复盘。技能文件：[skills/prov/W1.md](skills/prov/W1.md)
+- [W2 和往年同期比怎么样？按新标准会多几天污染？](index.html#prov/w2)：近三年同期刷色表、同期气象对比、新旧标准差异。技能文件：[skills/prov/W2.md](skills/prov/W2.md)
+- [W3 未来十天天气帮不帮忙？冷空气、降水哪天到？](index.html#prov/w3)：6 类要素形势页（每页一句结论）、关键节点表、扩散条件逐日判定表。技能文件：[skills/prov/W3.md](skills/prov/W3.md)
+- [W4 未来十天空气质量怎么样？](index.html#prov/w4)：十天预报结论、模式与订正说明、刷色表、关注重点。技能文件：[skills/prov/W4.md](skills/prov/W4.md)
+- [P1 这轮污染什么时候来、多重、什么时候走？](index.html#prov/p1)：过程要素表：起止时间、峰值、持续时长。技能文件：[skills/prov/P1.md](skills/prov/P1.md)
+- [P2 要不要启动预警？启动哪一级？](index.html#prov/p2)：预警建议和逐条对照表。技能文件：[skills/prov/P2.md](skills/prov/P2.md)
+- [P3 什么时候可以解除？](index.html#prov/p3)：解除时间建议。技能文件：[skills/prov/P3.md](skills/prov/P3.md)
+- [P4 是本地的还是传来的？影响范围多大？](index.html#prov/p4)：影响范围与传输研判：涉及城市、来源构成、传输方向、联动建议。技能文件：[skills/prov/P4.md](skills/prov/P4.md)
+- [P5 是不是沙尘？沙尘过后多久能好？](index.html#prov/p5)：沙尘判别依据、持续时间判断和应对口径。技能文件：[skills/prov/P5.md](skills/prov/P5.md)
+- [M1 这个月（今年）目标能不能完成？还有几次过程？](index.html#prov/m1)：目标倒推表、分段展望、一段说明。技能文件：[skills/prov/M1.md](skills/prov/M1.md)
+- [M2 我们的预报准确率怎么样？](index.html#prov/m2)：阶段准确率统计。技能文件：[skills/prov/M2.md](skills/prov/M2.md)
+- [M3 哪个模式更可信？](index.html#prov/m3)：主参考模式推荐。技能文件：[skills/prov/M3.md](skills/prov/M3.md)
+- [A3 全省哪些城市要重点盯？](index.html#prov/a3)：多城市预报总表，加重点城市名单。技能文件：[skills/prov/A3.md](skills/prov/A3.md)
+
+## 材料流水线
+
+- [每日简报](index.html#daily)：过去 48 小时实况（D1） → 未来 72 小时分时段预报（D2） → 预报变化说明（D3）
+- [每周会商](index.html#weekly)：上周回顾（W1） → 历史同期（W2） → 未来十天气象（W3） → 模式预报与订正说明（W4） → 十天结论与刷色表（W4）
 
 ## 索引
 
@@ -24,17 +49,8 @@
 
 ## 使用须知
 
-- A1 为可试用样板，其余为初稿，尚未经预报业务专家审核。
-- 预警类卡片（B2、B3）的条件摘自征求意见稿和区级下位预案，使用前须以本单位正式预案核对。
+- 网站首次打开时选择身份（地市级或省级）；也可在地址中加前缀直接指定，如 index.html#city/w4、index.html#prov/w4。
+- 技能文件按级别分目录：skills/city/、skills/prov/。状态为“待写”的卡还没有技能文件。
+- W4 为可试用样板，其余为初稿或待写，尚未经预报业务专家审核。
+- 预警类卡片（P2、P3）：地市级依据《样板城市重污染天气应急预案（2024 年修订）》，省级依据样板省重污染天气应急预案（征求意见稿），使用前须以本单位正式预案核对。
 - 技能文件的输出是初稿，须经预报员复核。
-
-## 领导常问的问题
-
-- 未来 10 天有没有污染过程？什么时候来、什么级别？：A1、B1
-- 影响范围多大？会不会跨省？：B4、A3
-- 这轮过程会持续多久？：B1
-- 关键节点在哪天？冷空气、降水能不能清除？：A2、B3
-- 要不要启动预警？什么时候能解除？：B2、B3
-- 到月底还有几次过程？：A4
-- 这个月同比去年是好是坏？年度目标还能不能完成？：A4
-- 前几次过程报得准不准？这次的预报靠得住吗？：C1、C2、C3

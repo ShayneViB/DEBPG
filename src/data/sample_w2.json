@@ -1,0 +1,590 @@
+{
+  "history": {
+    "2051": {
+      "days": [
+        {
+          "date": "2051-11-14",
+          "aqi": 115,
+          "primary": "PM2.5",
+          "pm25": 87,
+          "pm10": 117,
+          "co": 0.9,
+          "no2": 57,
+          "so2": 7,
+          "o3_8h": 46,
+          "old_polluted": true,
+          "new_aqi": 125
+        },
+        {
+          "date": "2051-11-15",
+          "aqi": 95,
+          "primary": "PM2.5",
+          "pm25": 71,
+          "pm10": 126,
+          "co": 0.8,
+          "no2": 50,
+          "so2": 6,
+          "o3_8h": 38,
+          "old_polluted": false,
+          "new_aqi": 110
+        },
+        {
+          "date": "2051-11-16",
+          "aqi": 169,
+          "primary": "PM10",
+          "pm25": 54,
+          "pm10": 287,
+          "co": 0.4,
+          "no2": 28,
+          "so2": 3,
+          "o3_8h": 67,
+          "old_polluted": true,
+          "new_aqi": 169
+        },
+        {
+          "date": "2051-11-17",
+          "aqi": 75,
+          "primary": "PM10",
+          "pm25": 44,
+          "pm10": 99,
+          "co": 0.7,
+          "no2": 52,
+          "so2": 6,
+          "o3_8h": 51,
+          "old_polluted": false,
+          "new_aqi": 85
+        },
+        {
+          "date": "2051-11-18",
+          "aqi": 75,
+          "primary": "NO2",
+          "pm25": 54,
+          "pm10": 95,
+          "co": 0.8,
+          "no2": 60,
+          "so2": 7,
+          "o3_8h": 42,
+          "old_polluted": false,
+          "new_aqi": 88
+        },
+        {
+          "date": "2051-11-19",
+          "aqi": 98,
+          "primary": "PM2.5",
+          "pm25": 73,
+          "pm10": 109,
+          "co": 0.9,
+          "no2": 69,
+          "so2": 7,
+          "o3_8h": 37,
+          "old_polluted": false,
+          "new_aqi": 112
+        },
+        {
+          "date": "2051-11-20",
+          "aqi": 149,
+          "primary": "PM2.5",
+          "pm25": 114,
+          "pm10": 162,
+          "co": 1.2,
+          "no2": 81,
+          "so2": 9,
+          "o3_8h": 39,
+          "old_polluted": true,
+          "new_aqi": 150
+        },
+        {
+          "date": "2051-11-21",
+          "aqi": 160,
+          "primary": "PM2.5",
+          "pm25": 122,
+          "pm10": 162,
+          "co": 1.2,
+          "no2": 72,
+          "so2": 9,
+          "o3_8h": 60,
+          "old_polluted": true,
+          "new_aqi": 160
+        },
+        {
+          "date": "2051-11-22",
+          "aqi": 96,
+          "primary": "PM10",
+          "pm25": 40,
+          "pm10": 141,
+          "co": 0.5,
+          "no2": 41,
+          "so2": 5,
+          "o3_8h": 67,
+          "old_polluted": false,
+          "new_aqi": 109
+        },
+        {
+          "date": "2051-11-23",
+          "aqi": 77,
+          "primary": "PM10",
+          "pm25": 30,
+          "pm10": 104,
+          "co": 0.4,
+          "no2": 30,
+          "so2": 4,
+          "o3_8h": 64,
+          "old_polluted": false,
+          "new_aqi": 89
+        }
+      ],
+      "counts": {
+        "优": 0,
+        "良": 6,
+        "轻": 2,
+        "中": 2,
+        "重及以上": 0
+      },
+      "primary": {
+        "NO2": 1,
+        "PM10": 4,
+        "PM2.5": 5
+      },
+      "additional": 3
+    },
+    "2052": {
+      "days": [
+        {
+          "date": "2052-11-14",
+          "aqi": 59,
+          "primary": "PM10",
+          "pm25": 38,
+          "pm10": 68,
+          "co": 1.3,
+          "no2": 29,
+          "so2": 6,
+          "o3_8h": 39,
+          "old_polluted": false,
+          "new_aqi": 63
+        },
+        {
+          "date": "2052-11-15",
+          "aqi": 58,
+          "primary": "PM10",
+          "pm25": 31,
+          "pm10": 65,
+          "co": 1.0,
+          "no2": 30,
+          "so2": 7,
+          "o3_8h": 24,
+          "old_polluted": false,
+          "new_aqi": 61
+        },
+        {
+          "date": "2052-11-16",
+          "aqi": 54,
+          "primary": "PM10",
+          "pm25": 15,
+          "pm10": 58,
+          "co": 0.4,
+          "no2": 19,
+          "so2": 6,
+          "o3_8h": 57,
+          "old_polluted": false,
+          "new_aqi": 56
+        },
+        {
+          "date": "2052-11-17",
+          "aqi": 30,
+          "primary": "—",
+          "pm25": 8,
+          "pm10": 16,
+          "co": 0.4,
+          "no2": 24,
+          "so2": 6,
+          "o3_8h": 57,
+          "old_polluted": false,
+          "new_aqi": 30
+        },
+        {
+          "date": "2052-11-18",
+          "aqi": 32,
+          "primary": "—",
+          "pm25": 17,
+          "pm10": 24,
+          "co": 0.5,
+          "no2": 25,
+          "so2": 6,
+          "o3_8h": 44,
+          "old_polluted": false,
+          "new_aqi": 32
+        },
+        {
+          "date": "2052-11-19",
+          "aqi": 54,
+          "primary": "PM2.5",
+          "pm25": 38,
+          "pm10": 46,
+          "co": 0.7,
+          "no2": 31,
+          "so2": 6,
+          "o3_8h": 22,
+          "old_polluted": false,
+          "new_aqi": 56
+        },
+        {
+          "date": "2052-11-20",
+          "aqi": 48,
+          "primary": "—",
+          "pm25": 33,
+          "pm10": 45,
+          "co": 0.7,
+          "no2": 33,
+          "so2": 6,
+          "o3_8h": 45,
+          "old_polluted": false,
+          "new_aqi": 48
+        },
+        {
+          "date": "2052-11-21",
+          "aqi": 55,
+          "primary": "PM10,PM2.5",
+          "pm25": 39,
+          "pm10": 60,
+          "co": 0.7,
+          "no2": 40,
+          "so2": 6,
+          "o3_8h": 43,
+          "old_polluted": false,
+          "new_aqi": 58
+        },
+        {
+          "date": "2052-11-22",
+          "aqi": 85,
+          "primary": "PM2.5",
+          "pm25": 63,
+          "pm10": 89,
+          "co": 0.9,
+          "no2": 43,
+          "so2": 8,
+          "o3_8h": 46,
+          "old_polluted": false,
+          "new_aqi": 103
+        },
+        {
+          "date": "2052-11-23",
+          "aqi": 135,
+          "primary": "PM2.5",
+          "pm25": 103,
+          "pm10": 129,
+          "co": 1.0,
+          "no2": 46,
+          "so2": 7,
+          "o3_8h": 36,
+          "old_polluted": true,
+          "new_aqi": 140
+        }
+      ],
+      "counts": {
+        "优": 3,
+        "良": 6,
+        "轻": 1,
+        "中": 0,
+        "重及以上": 0
+      },
+      "primary": {
+        "PM10": 4,
+        "PM2.5": 4
+      },
+      "additional": 1
+    },
+    "2053": {
+      "days": [
+        {
+          "date": "2053-11-14",
+          "aqi": 93,
+          "primary": "PM2.5",
+          "pm25": 69,
+          "pm10": 121,
+          "co": 0.8,
+          "no2": 54,
+          "so2": 3,
+          "o3_8h": 48,
+          "old_polluted": false,
+          "new_aqi": 109
+        },
+        {
+          "date": "2053-11-15",
+          "aqi": 109,
+          "primary": "PM2.5",
+          "pm25": 82,
+          "pm10": 140,
+          "co": 0.9,
+          "no2": 67,
+          "so2": 3,
+          "o3_8h": 66,
+          "old_polluted": true,
+          "new_aqi": 120
+        },
+        {
+          "date": "2053-11-16",
+          "aqi": 71,
+          "primary": "PM10",
+          "pm25": 41,
+          "pm10": 91,
+          "co": 0.6,
+          "no2": 34,
+          "so2": 3,
+          "o3_8h": 57,
+          "old_polluted": false,
+          "new_aqi": 80
+        },
+        {
+          "date": "2053-11-17",
+          "aqi": 31,
+          "primary": "—",
+          "pm25": 9,
+          "pm10": 31,
+          "co": 0.3,
+          "no2": 17,
+          "so2": 2,
+          "o3_8h": 56,
+          "old_polluted": false,
+          "new_aqi": 31
+        },
+        {
+          "date": "2053-11-18",
+          "aqi": 35,
+          "primary": "—",
+          "pm25": 14,
+          "pm10": 35,
+          "co": 0.4,
+          "no2": 26,
+          "so2": 2,
+          "o3_8h": 58,
+          "old_polluted": false,
+          "new_aqi": 35
+        },
+        {
+          "date": "2053-11-19",
+          "aqi": 53,
+          "primary": "NO2,PM10",
+          "pm25": 30,
+          "pm10": 55,
+          "co": 0.6,
+          "no2": 42,
+          "so2": 2,
+          "o3_8h": 53,
+          "old_polluted": false,
+          "new_aqi": 54
+        },
+        {
+          "date": "2053-11-20",
+          "aqi": 63,
+          "primary": "PM10",
+          "pm25": 40,
+          "pm10": 76,
+          "co": 0.7,
+          "no2": 45,
+          "so2": 3,
+          "o3_8h": 66,
+          "old_polluted": false,
+          "new_aqi": 69
+        },
+        {
+          "date": "2053-11-21",
+          "aqi": 74,
+          "primary": "PM10,PM2.5",
+          "pm25": 54,
+          "pm10": 98,
+          "co": 0.7,
+          "no2": 57,
+          "so2": 4,
+          "o3_8h": 49,
+          "old_polluted": false,
+          "new_aqi": 88
+        },
+        {
+          "date": "2053-11-22",
+          "aqi": 82,
+          "primary": "PM2.5",
+          "pm25": 60,
+          "pm10": 103,
+          "co": 0.7,
+          "no2": 55,
+          "so2": 4,
+          "o3_8h": 47,
+          "old_polluted": false,
+          "new_aqi": 100
+        },
+        {
+          "date": "2053-11-23",
+          "aqi": 59,
+          "primary": "PM10",
+          "pm25": 32,
+          "pm10": 68,
+          "co": 0.6,
+          "no2": 45,
+          "so2": 4,
+          "o3_8h": 64,
+          "old_polluted": false,
+          "new_aqi": 63
+        }
+      ],
+      "counts": {
+        "优": 2,
+        "良": 7,
+        "轻": 1,
+        "中": 0,
+        "重及以上": 0
+      },
+      "primary": {
+        "NO2": 1,
+        "PM10": 5,
+        "PM2.5": 4
+      },
+      "additional": 1
+    }
+  },
+  "worst_years": [
+    "2051"
+  ],
+  "retrospective": {
+    "year": "2054",
+    "days": [
+      {
+        "date": "2054-11-14",
+        "aqi": 170,
+        "primary": "PM2.5",
+        "pm25": 129,
+        "pm10": 155,
+        "co": 1.2,
+        "no2": 60,
+        "so2": 5,
+        "o3_8h": 123,
+        "old_polluted": true,
+        "new_aqi": 170
+      },
+      {
+        "date": "2054-11-15",
+        "aqi": 150,
+        "primary": "PM2.5",
+        "pm25": 115,
+        "pm10": 133,
+        "co": 1.0,
+        "no2": 44,
+        "so2": 4,
+        "o3_8h": 49,
+        "old_polluted": true,
+        "new_aqi": 150
+      },
+      {
+        "date": "2054-11-16",
+        "aqi": 38,
+        "primary": "—",
+        "pm25": 26,
+        "pm10": 34,
+        "co": 0.7,
+        "no2": 29,
+        "so2": 3,
+        "o3_8h": 54,
+        "old_polluted": false,
+        "new_aqi": 38
+      },
+      {
+        "date": "2054-11-17",
+        "aqi": 30,
+        "primary": "—",
+        "pm25": 16,
+        "pm10": 22,
+        "co": 0.5,
+        "no2": 24,
+        "so2": 3,
+        "o3_8h": 41,
+        "old_polluted": false,
+        "new_aqi": 30
+      },
+      {
+        "date": "2054-11-18",
+        "aqi": 70,
+        "primary": "PM10",
+        "pm25": 16,
+        "pm10": 77,
+        "co": 0.4,
+        "no2": 22,
+        "so2": 2,
+        "o3_8h": 75,
+        "old_polluted": false,
+        "new_aqi": 70
+      },
+      {
+        "date": "2054-11-19",
+        "aqi": 57,
+        "primary": "PM10",
+        "pm25": 26,
+        "pm10": 59,
+        "co": 0.6,
+        "no2": 37,
+        "so2": 3,
+        "o3_8h": 75,
+        "old_polluted": false,
+        "new_aqi": 57
+      },
+      {
+        "date": "2054-11-20",
+        "aqi": 55,
+        "primary": "NO2",
+        "pm25": 27,
+        "pm10": 51,
+        "co": 0.6,
+        "no2": 44,
+        "so2": 4,
+        "o3_8h": 69,
+        "old_polluted": false,
+        "new_aqi": 55
+      },
+      {
+        "date": "2054-11-21",
+        "aqi": 70,
+        "primary": "PM2.5",
+        "pm25": 45,
+        "pm10": 71,
+        "co": 0.7,
+        "no2": 46,
+        "so2": 5,
+        "o3_8h": 73,
+        "old_polluted": false,
+        "new_aqi": 70
+      },
+      {
+        "date": "2054-11-22",
+        "aqi": 112,
+        "primary": "PM2.5",
+        "pm25": 73,
+        "pm10": 100,
+        "co": 0.9,
+        "no2": 52,
+        "so2": 4,
+        "o3_8h": 49,
+        "old_polluted": false,
+        "new_aqi": 112
+      },
+      {
+        "date": "2054-11-23",
+        "aqi": 109,
+        "primary": "PM2.5",
+        "pm25": 69,
+        "pm10": 94,
+        "co": 0.8,
+        "no2": 47,
+        "so2": 4,
+        "o3_8h": 71,
+        "old_polluted": false,
+        "new_aqi": 109
+      }
+    ],
+    "met": {
+      "hours": 236,
+      "complete": 8,
+      "wind": 1.5,
+      "rh": 61.8,
+      "temp": 7.8,
+      "rain_days": 2
+    }
+  }
+}

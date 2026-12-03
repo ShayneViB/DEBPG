@@ -1,0 +1,664 @@
+{
+  "target": "2054-01-24",
+  "model_runs": [
+    {
+      "issue": "2054-01-16",
+      "values": {
+        "动态择优 OEF": 108,
+        "神经网络 DNN": 180,
+        "MODELA": 176,
+        "CAMx": 119,
+        "CMAQ": 131,
+        "NAQPMS": 119,
+        "WRF-Chem": 121
+      },
+      "median": 121.0,
+      "upper": 180.0
+    },
+    {
+      "issue": "2054-01-17",
+      "values": {
+        "动态择优 OEF": 116,
+        "神经网络 DNN": 190,
+        "MODELA": 190,
+        "CAMx": 140,
+        "CMAQ": 163,
+        "NAQPMS": 138,
+        "WRF-Chem": 139
+      },
+      "median": 140.0,
+      "upper": 190.0
+    },
+    {
+      "issue": "2054-01-18",
+      "values": {
+        "动态择优 OEF": 133,
+        "神经网络 DNN": 158,
+        "MODELA": 158,
+        "CAMx": 117,
+        "CMAQ": 130,
+        "NAQPMS": 111,
+        "WRF-Chem": 112
+      },
+      "median": 130.0,
+      "upper": 158.0
+    },
+    {
+      "issue": "2054-01-19",
+      "values": {
+        "动态择优 OEF": 96,
+        "神经网络 DNN": 173,
+        "MODELA": 183,
+        "CAMx": 123,
+        "CMAQ": 143,
+        "NAQPMS": 110,
+        "WRF-Chem": 120
+      },
+      "median": 123.0,
+      "upper": 183.0
+    },
+    {
+      "issue": "2054-01-20",
+      "values": {
+        "动态择优 OEF": 104,
+        "神经网络 DNN": 172,
+        "MODELA": 186,
+        "CAMx": 131,
+        "CMAQ": 182,
+        "NAQPMS": 118,
+        "WRF-Chem": 125
+      },
+      "median": 131.0,
+      "upper": 186.0
+    },
+    {
+      "issue": "2054-01-21",
+      "values": {
+        "动态择优 OEF": 107,
+        "神经网络 DNN": 222,
+        "MODELA": 223,
+        "CAMx": 135,
+        "CMAQ": 166,
+        "NAQPMS": 121,
+        "WRF-Chem": 126
+      },
+      "median": 135.0,
+      "upper": 223.0
+    },
+    {
+      "issue": "2054-01-22",
+      "values": {
+        "动态择优 OEF": 111,
+        "神经网络 DNN": 211,
+        "MODELA": 212,
+        "CAMx": 122,
+        "CMAQ": 140,
+        "NAQPMS": 113,
+        "WRF-Chem": 120
+      },
+      "median": 122.0,
+      "upper": 212.0
+    }
+  ],
+  "targets": {
+    "2054-01-23": {
+      "issues": [
+        {
+          "issue": "2054-01-15",
+          "target": "2054-01-23",
+          "fc_lo": 90,
+          "fc_hi": 120,
+          "level": "良-轻"
+        },
+        {
+          "issue": "2054-01-16",
+          "target": "2054-01-23",
+          "fc_lo": 105,
+          "fc_hi": 135,
+          "level": "轻"
+        },
+        {
+          "issue": "2054-01-17",
+          "target": "2054-01-23",
+          "fc_lo": 115,
+          "fc_hi": 145,
+          "level": "轻"
+        },
+        {
+          "issue": "2054-01-18",
+          "target": "2054-01-23",
+          "fc_lo": 125,
+          "fc_hi": 155,
+          "level": "轻-中"
+        },
+        {
+          "issue": "2054-01-19",
+          "target": "2054-01-23",
+          "fc_lo": 125,
+          "fc_hi": 155,
+          "level": "轻-中"
+        },
+        {
+          "issue": "2054-01-20",
+          "target": "2054-01-23",
+          "fc_lo": 115,
+          "fc_hi": 145,
+          "level": "轻"
+        },
+        {
+          "issue": "2054-01-21",
+          "target": "2054-01-23",
+          "fc_lo": 120,
+          "fc_hi": 150,
+          "level": "轻"
+        }
+      ],
+      "obs_aqi": 156.0,
+      "changes": [
+        {
+          "issue": "2054-01-16",
+          "midpoint_delta": 15.0,
+          "level_delta": [
+            1,
+            0
+          ],
+          "significant": true,
+          "direction": "调高",
+          "reason": {
+            "note": "原因待预报员填写",
+            "categories": []
+          }
+        },
+        {
+          "issue": "2054-01-17",
+          "midpoint_delta": 10.0,
+          "level_delta": [
+            0,
+            0
+          ],
+          "significant": false,
+          "direction": "调高",
+          "reason": {
+            "note": "原因待预报员填写",
+            "categories": []
+          }
+        },
+        {
+          "issue": "2054-01-18",
+          "midpoint_delta": 10.0,
+          "level_delta": [
+            0,
+            1
+          ],
+          "significant": true,
+          "direction": "调高",
+          "reason": {
+            "note": "原因待预报员填写",
+            "categories": []
+          }
+        },
+        {
+          "issue": "2054-01-19",
+          "midpoint_delta": 0.0,
+          "level_delta": [
+            0,
+            0
+          ],
+          "significant": false,
+          "direction": "持平",
+          "reason": {
+            "note": "原因待预报员填写",
+            "categories": []
+          }
+        },
+        {
+          "issue": "2054-01-20",
+          "midpoint_delta": -10.0,
+          "level_delta": [
+            0,
+            -1
+          ],
+          "significant": true,
+          "direction": "调低",
+          "reason": {
+            "note": "原因待预报员填写",
+            "categories": []
+          }
+        },
+        {
+          "issue": "2054-01-21",
+          "midpoint_delta": 5.0,
+          "level_delta": [
+            0,
+            0
+          ],
+          "significant": false,
+          "direction": "调高",
+          "reason": {
+            "note": "原因待预报员填写",
+            "categories": []
+          }
+        }
+      ],
+      "stability": "基本稳定",
+      "hit": false,
+      "direction_correct": true
+    },
+    "2054-01-24": {
+      "issues": [
+        {
+          "issue": "2054-01-16",
+          "target": "2054-01-24",
+          "fc_lo": 115,
+          "fc_hi": 145,
+          "level": "轻"
+        },
+        {
+          "issue": "2054-01-17",
+          "target": "2054-01-24",
+          "fc_lo": 110,
+          "fc_hi": 140,
+          "level": "轻"
+        },
+        {
+          "issue": "2054-01-18",
+          "target": "2054-01-24",
+          "fc_lo": 115,
+          "fc_hi": 145,
+          "level": "轻"
+        },
+        {
+          "issue": "2054-01-19",
+          "target": "2054-01-24",
+          "fc_lo": 115,
+          "fc_hi": 145,
+          "level": "轻"
+        },
+        {
+          "issue": "2054-01-20",
+          "target": "2054-01-24",
+          "fc_lo": 125,
+          "fc_hi": 155,
+          "level": "轻-中"
+        },
+        {
+          "issue": "2054-01-21",
+          "target": "2054-01-24",
+          "fc_lo": 125,
+          "fc_hi": 155,
+          "level": "轻-中"
+        },
+        {
+          "issue": "2054-01-22",
+          "target": "2054-01-24",
+          "fc_lo": 125,
+          "fc_hi": 155,
+          "level": "轻-中"
+        }
+      ],
+      "obs_aqi": 188.0,
+      "changes": [
+        {
+          "issue": "2054-01-17",
+          "midpoint_delta": -5.0,
+          "level_delta": [
+            0,
+            0
+          ],
+          "significant": false,
+          "direction": "调低",
+          "reason": {
+            "note": "原因待预报员填写",
+            "categories": []
+          }
+        },
+        {
+          "issue": "2054-01-18",
+          "midpoint_delta": 5.0,
+          "level_delta": [
+            0,
+            0
+          ],
+          "significant": false,
+          "direction": "调高",
+          "reason": {
+            "note": "原因待预报员填写",
+            "categories": []
+          }
+        },
+        {
+          "issue": "2054-01-19",
+          "midpoint_delta": 0.0,
+          "level_delta": [
+            0,
+            0
+          ],
+          "significant": false,
+          "direction": "持平",
+          "reason": {
+            "note": "原因待预报员填写",
+            "categories": []
+          }
+        },
+        {
+          "issue": "2054-01-20",
+          "midpoint_delta": 10.0,
+          "level_delta": [
+            0,
+            1
+          ],
+          "significant": true,
+          "direction": "调高",
+          "reason": {
+            "note": "原因待预报员填写",
+            "categories": []
+          }
+        },
+        {
+          "issue": "2054-01-21",
+          "midpoint_delta": 0.0,
+          "level_delta": [
+            0,
+            0
+          ],
+          "significant": false,
+          "direction": "持平",
+          "reason": {
+            "note": "原因待预报员填写",
+            "categories": []
+          }
+        },
+        {
+          "issue": "2054-01-22",
+          "midpoint_delta": 0.0,
+          "level_delta": [
+            0,
+            0
+          ],
+          "significant": false,
+          "direction": "持平",
+          "reason": {
+            "note": "原因待预报员填写",
+            "categories": []
+          }
+        }
+      ],
+      "stability": "稳定",
+      "hit": false,
+      "direction_correct": null
+    },
+    "2054-01-25": {
+      "issues": [
+        {
+          "issue": "2054-01-17",
+          "target": "2054-01-25",
+          "fc_lo": 110,
+          "fc_hi": 140,
+          "level": "轻"
+        },
+        {
+          "issue": "2054-01-18",
+          "target": "2054-01-25",
+          "fc_lo": 110,
+          "fc_hi": 140,
+          "level": "轻"
+        },
+        {
+          "issue": "2054-01-19",
+          "target": "2054-01-25",
+          "fc_lo": 110,
+          "fc_hi": 140,
+          "level": "轻"
+        },
+        {
+          "issue": "2054-01-20",
+          "target": "2054-01-25",
+          "fc_lo": 130,
+          "fc_hi": 160,
+          "level": "轻-中"
+        },
+        {
+          "issue": "2054-01-21",
+          "target": "2054-01-25",
+          "fc_lo": 130,
+          "fc_hi": 160,
+          "level": "轻-中"
+        },
+        {
+          "issue": "2054-01-22",
+          "target": "2054-01-25",
+          "fc_lo": 155,
+          "fc_hi": 205,
+          "level": "中-重"
+        },
+        {
+          "issue": "2054-01-23",
+          "target": "2054-01-25",
+          "fc_lo": 175,
+          "fc_hi": 225,
+          "level": "中-重"
+        }
+      ],
+      "obs_aqi": 195.0,
+      "changes": [
+        {
+          "issue": "2054-01-18",
+          "midpoint_delta": 0.0,
+          "level_delta": [
+            0,
+            0
+          ],
+          "significant": false,
+          "direction": "持平",
+          "reason": {
+            "note": "原因待预报员填写",
+            "categories": []
+          }
+        },
+        {
+          "issue": "2054-01-19",
+          "midpoint_delta": 0.0,
+          "level_delta": [
+            0,
+            0
+          ],
+          "significant": false,
+          "direction": "持平",
+          "reason": {
+            "note": "原因待预报员填写",
+            "categories": []
+          }
+        },
+        {
+          "issue": "2054-01-20",
+          "midpoint_delta": 20.0,
+          "level_delta": [
+            0,
+            1
+          ],
+          "significant": true,
+          "direction": "调高",
+          "reason": {
+            "note": "原因待预报员填写",
+            "categories": []
+          }
+        },
+        {
+          "issue": "2054-01-21",
+          "midpoint_delta": 0.0,
+          "level_delta": [
+            0,
+            0
+          ],
+          "significant": false,
+          "direction": "持平",
+          "reason": {
+            "note": "原因待预报员填写",
+            "categories": []
+          }
+        },
+        {
+          "issue": "2054-01-22",
+          "midpoint_delta": 35.0,
+          "level_delta": [
+            1,
+            1
+          ],
+          "significant": true,
+          "direction": "调高",
+          "reason": {
+            "note": "原因待预报员填写",
+            "categories": []
+          }
+        },
+        {
+          "issue": "2054-01-23",
+          "midpoint_delta": 20.0,
+          "level_delta": [
+            0,
+            0
+          ],
+          "significant": false,
+          "direction": "调高",
+          "reason": {
+            "note": "原因待预报员填写",
+            "categories": []
+          }
+        }
+      ],
+      "stability": "基本稳定",
+      "hit": true,
+      "direction_correct": true
+    }
+  },
+  "matrix": {
+    "2054-01-15": {
+      "2054-01-23": {
+        "lo": 90,
+        "hi": 120,
+        "level": "良-轻"
+      }
+    },
+    "2054-01-16": {
+      "2054-01-23": {
+        "lo": 105,
+        "hi": 135,
+        "level": "轻"
+      },
+      "2054-01-24": {
+        "lo": 115,
+        "hi": 145,
+        "level": "轻"
+      }
+    },
+    "2054-01-17": {
+      "2054-01-23": {
+        "lo": 115,
+        "hi": 145,
+        "level": "轻"
+      },
+      "2054-01-24": {
+        "lo": 110,
+        "hi": 140,
+        "level": "轻"
+      },
+      "2054-01-25": {
+        "lo": 110,
+        "hi": 140,
+        "level": "轻"
+      }
+    },
+    "2054-01-18": {
+      "2054-01-23": {
+        "lo": 125,
+        "hi": 155,
+        "level": "轻-中"
+      },
+      "2054-01-24": {
+        "lo": 115,
+        "hi": 145,
+        "level": "轻"
+      },
+      "2054-01-25": {
+        "lo": 110,
+        "hi": 140,
+        "level": "轻"
+      }
+    },
+    "2054-01-19": {
+      "2054-01-23": {
+        "lo": 125,
+        "hi": 155,
+        "level": "轻-中"
+      },
+      "2054-01-24": {
+        "lo": 115,
+        "hi": 145,
+        "level": "轻"
+      },
+      "2054-01-25": {
+        "lo": 110,
+        "hi": 140,
+        "level": "轻"
+      }
+    },
+    "2054-01-20": {
+      "2054-01-23": {
+        "lo": 115,
+        "hi": 145,
+        "level": "轻"
+      },
+      "2054-01-24": {
+        "lo": 125,
+        "hi": 155,
+        "level": "轻-中"
+      },
+      "2054-01-25": {
+        "lo": 130,
+        "hi": 160,
+        "level": "轻-中"
+      }
+    },
+    "2054-01-21": {
+      "2054-01-23": {
+        "lo": 120,
+        "hi": 150,
+        "level": "轻"
+      },
+      "2054-01-24": {
+        "lo": 125,
+        "hi": 155,
+        "level": "轻-中"
+      },
+      "2054-01-25": {
+        "lo": 130,
+        "hi": 160,
+        "level": "轻-中"
+      }
+    },
+    "2054-01-22": {
+      "2054-01-24": {
+        "lo": 125,
+        "hi": 155,
+        "level": "轻-中"
+      },
+      "2054-01-25": {
+        "lo": 155,
+        "hi": 205,
+        "level": "中-重"
+      }
+    },
+    "2054-01-23": {
+      "2054-01-25": {
+        "lo": 175,
+        "hi": 225,
+        "level": "中-重"
+      }
+    }
+  },
+  "observations": {
+    "2054-01-23": 156.0,
+    "2054-01-24": 188.0,
+    "2054-01-25": 195.0
+  }
+}

@@ -2,3 +2,10 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+
+# 本地 AI 技能（modern-web-guidance 等），不进仓库
+.claude/skills/
+
+# 本机业务包与私有对照
+验证数据/
+脱敏对照.json

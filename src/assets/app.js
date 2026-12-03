@@ -1,0 +1,269 @@
+// ---------- 本地记录：身份、每张卡读到哪里。读写失败（隐私模式等）时不影响使用 ----------
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('debpg.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('debpg.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const ROLE_NAME = { city: '地市级', prov: '省级' };
+const body = document.body;
+const chooser = document.getElementById('chooser');
+
+function setRole(r) {
+  body.dataset.role = r;
+  store.set('role', r);
+  document.querySelector('#whoami b').textContent = ROLE_NAME[r];
+  document.querySelectorAll('.mrole').forEach(b => b.setAttribute('aria-pressed', b.dataset.role === r));
+  chooser.hidden = true;
+}
+chooser.addEventListener('click', e => {
+  const b = e.target.closest('button.role');
+  if (b) { setRole(b.dataset.role); go(); showProgress(); }
+});
+document.getElementById('whoami').addEventListener('click', () => { chooser.hidden = false; chooser.querySelector('button.role').focus(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !chooser.hidden && store.get('role')) chooser.hidden = true; });
+
+// ---------- 单页路由：#w4、#w4/3（第 3 步）、#city/w4（同时指定身份） ----------
+const ROUTES = [...document.querySelectorAll('.route')].map(a => a.dataset.route);
+let current = null;
+function parse() {
+  let h = (location.hash || '#home').slice(1);
+  const m = h.match(/^(city|prov)\/?(.*)$/);
+  if (m) { setRole(m[1]); h = m[2] || 'home'; history.replaceState(null, '', '#' + h); }
+  const [r, s] = h.split('/');
+  return { route: ROUTES.includes(r) ? r : 'home', step: s ? +s - 1 : null };
+}
+function go() {
+  const { route, step } = parse();
+  document.querySelectorAll('.route').forEach(a => a.classList.toggle('show', a.dataset.route === route));
+  body.dataset.route = route;
+  document.querySelectorAll('.nav a').forEach(a => {
+    const t = a.getAttribute('href').slice(1);
+    a.classList.toggle('cur', t === route || (t === 'home' && /^[a-z][0-9]$/.test(route)));
+  });
+  current = document.querySelector(`article.card[data-route='${route}']`);
+  if (current) {
+    buildRail(current);
+    const secs = visibleSteps(current);
+    if (step !== null && secs[step]) secs[step].scrollIntoView({ behavior: 'instant', block: 'start' });
+    else window.scrollTo({ top: 0, behavior: 'instant' });
+    spy();
+  } else {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (route === 'home') { showContinue(); showProgress(); }
+  }
+}
+window.addEventListener('hashchange', go);
+
+// ---------- 卡片左侧书签 ----------
+const visibleSteps = art => [...art.querySelectorAll('section.step')].filter(s => s.offsetParent !== null);
+const subsOf = sec => [...sec.querySelectorAll('.sb > h3, .sb > figure .fh b')];
+const readKey = art => 'read.' + art.dataset.code;
+
+function buildRail(art) {
+  const rail = art.querySelector('.rail');
+  const secs = visibleSteps(art);
+  const items = secs.map((s, i) => {
+    const subs = subsOf(s).map((h, j) => `<li><a href="#" data-sub="${j}">${h.textContent.replace(/^图表[〇一二三四五六七八九]+\s*/, '')}</a></li>`).join('');
+    return `<li data-i="${i}"><a href="#" class="rs" data-i="${i}"><span class="ck"></span><span class="mono">${i + 1}</span>${s.querySelector('h2').textContent}</a>${subs ? `<ol class="subs">${subs}</ol>` : ''}</li>`;
+  }).join('');
+  rail.innerHTML = `<button type="button" class="rtoggle" aria-expanded="false"><span class="code">${art.dataset.code}</span><span class="rnow"></span><span class="caret">▾</span></button>
+    <div class="rpanel"><div class="rhead"><span class="code">${art.dataset.code}</span><span class="rq">${art.dataset.q}</span></div>
+    <ol class="rsteps">${items}</ol><div class="rfoot"><span class="rprog"></span><div class="bar2"><i></i></div></div></div>`;
+}
+document.addEventListener('click', e => {
+  const t = e.target;
+  const rs = t.closest('.rail a.rs');
+  if (rs) { e.preventDefault(); jump(+rs.dataset.i); closeRail(); return; }
+  const sub = t.closest('.rail .subs a');
+  if (sub) {
+    e.preventDefault();
+    const i = +sub.closest('li[data-i]').dataset.i;
+    const h = subsOf(visibleSteps(current)[i])[+sub.dataset.sub];
+    (h.closest('figure') || h).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    closeRail(); return;
+  }
+  const tg = t.closest('.rtoggle');
+  if (tg) { const r = tg.closest('.rail'); r.classList.toggle('open'); tg.setAttribute('aria-expanded', r.classList.contains('open')); return; }
+  const nx = t.closest('button.next');
+  if (nx) { jump(+nx.dataset.go); return; }
+  const c = t.closest('button.copy[data-for]');
+  if (c) {
+    const txt = document.getElementById(c.dataset.for).textContent;
+    navigator.clipboard.writeText(txt).then(() => { c.textContent = '已复制'; }, () => { c.textContent = '复制失败，请手动选中文本'; });
+  }
+});
+function jump(i) { const s = visibleSteps(current)[i]; if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function closeRail() { if (current) { const r = current.querySelector('.rail'); r.classList.remove('open'); r.querySelector('.rtoggle').setAttribute('aria-expanded', 'false'); } }
+
+// 滚动时：高亮当前步、展开它的小节、标记读过的步、记住位置
+let ticking = false;
+window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; spy(); }); } }, { passive: true });
+function spy() {
+  if (!current) return;
+  const secs = visibleSteps(current);
+  if (!secs.length) return;
+  const line = 140, nowLine = Math.max(line, window.innerHeight * 0.35);
+  let now = 0;
+  secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= nowLine) now = i; });
+  const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+  if (atEnd) now = secs.length - 1;
+  const read = new Set(store.get(readKey(current), []));
+  secs.forEach((s, i) => { if (s.getBoundingClientRect().bottom < line || (atEnd && i === now)) read.add(i); });
+  store.set(readKey(current), [...read]);
+  store.set('total.' + current.dataset.code, secs.length);
+  store.set('last', { code: current.dataset.code, q: current.dataset.q, step: now, title: secs[now].querySelector('h2').textContent });
+  const rail = current.querySelector('.rail');
+  rail.querySelectorAll('li[data-i]').forEach(li => {
+    const i = +li.dataset.i;
+    li.classList.toggle('now', i === now);
+    li.classList.toggle('done', read.has(i));
+  });
+  rail.querySelector('.rnow').textContent = `第 ${now + 1}/${secs.length} 步 ${secs[now].querySelector('h2').textContent}`;
+  const n = [...read].filter(i => i < secs.length).length;
+  rail.querySelector('.rprog').textContent = `已读 ${n}/${secs.length}`;
+  rail.querySelector('.rfoot .bar2 i').style.width = (100 * n / secs.length) + '%';
+}
+
+// 首页：继续上次
+function showContinue() {
+  const last = store.get('last');
+  document.querySelectorAll('a.cont').forEach(a => {
+    if (!last || !ROUTES.includes(last.code.toLowerCase())) { a.hidden = true; return; }
+    a.href = `#${last.code.toLowerCase()}/${last.step + 1}`;
+    a.innerHTML = `<span class="note">继续上次</span><b><span class="code">${last.code}</span>${last.q}</b><span class="note">第 ${last.step + 1} 步 ${last.title} →</span>`;
+    a.hidden = false;
+  });
+}
+
+// 首页：每张卡的阅读进度
+function showProgress() {
+  const scope = homeScope();
+  if (!scope) return;
+  let done = 0, all = 0;
+  scope.querySelectorAll('.crs').forEach(a => {
+    const code = a.dataset.code, total = store.get('total.' + code, 5);
+    const n = store.get('read.' + code, []).filter(i => i < total).length;
+    all++; if (n >= total) done++;
+    a.querySelector('.cprog i').style.width = (100 * n / total) + '%';
+    a.querySelector('.cpt').textContent = n >= total ? '已学完' : n ? `${n}/${total} 步` : '未读';
+    a.classList.toggle('read', n >= total);
+  });
+  const p = scope.querySelector('.catprog');
+  if (p) p.textContent = done ? `已学完 ${done}/${all} 张` : `共 ${all} 张，点开任意一张开始`;
+}
+const homeScope = () => document.querySelector(`article[data-route='home'] .only-${body.dataset.role}`);
+
+// 首页第一步：右边五步是一组标签，左边演示区可以换卡
+function selectStep(tab, focus) {
+  const walk = tab.closest('.walk2');
+  const tabs = [...walk.querySelectorAll("[role='tab']")];
+  for (const t of tabs) {
+    const on = t === tab;
+    t.setAttribute('aria-selected', on);
+    t.tabIndex = on ? 0 : -1;
+    t.toggleAttribute('focusgroupstart', on);
+  }
+  for (const p of walk.querySelectorAll("[role='tabpanel']")) {
+    const on = p.getAttribute('aria-labelledby') === tab.id;
+    if (on) { p.hidden = false; p.tabIndex = 0; } else { p.hidden = 'until-found'; p.removeAttribute('tabindex'); }
+  }
+  if (focus) tab.focus();
+  tab.scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' });
+}
+function pickCard(btn) {
+  const walk = btn.closest('.walk2'), c = btn.dataset.c;
+  walk.querySelectorAll('.cpick').forEach(b => b.setAttribute('aria-pressed', b === btn));
+  walk.querySelectorAll('.ex[data-c], .wgo[data-c]').forEach(el => { el.hidden = el.dataset.c !== c; });
+}
+// 浏览器还不支持 focusgroup 时，自己处理方向键（选中跟随焦点）
+const NATIVE_FOCUSGROUP = Object.hasOwn(HTMLElement.prototype, 'focusGroup');
+document.addEventListener('keydown', e => {
+  if (NATIVE_FOCUSGROUP) return;
+  const tab = e.target.closest(".walk2 [role='tab']");
+  if (!tab) return;
+  const tabs = [...tab.parentElement.querySelectorAll("[role='tab']")];
+  const i = tabs.indexOf(tab);
+  const next = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+  if (next === undefined) return;
+  e.preventDefault();
+  selectStep(tabs[(next + tabs.length) % tabs.length], true);
+});
+document.addEventListener('focusin', e => {
+  const tab = e.target.closest?.(".walk2 [role='tab']");
+  if (tab && tab.getAttribute('aria-selected') !== 'true') selectStep(tab, false);
+});
+// 页内查找命中隐藏的步骤时，同步选中对应的标签
+document.addEventListener('beforematch', e => {
+  const panel = e.target.closest?.(".walk2 [role='tabpanel']");
+  if (panel) selectStep(document.getElementById(panel.getAttribute('aria-labelledby')), false);
+});
+
+// 首页：五步演示、换卡、滚动按钮、常见说法
+document.addEventListener('click', e => {
+  const tab = e.target.closest(".walk2 [role='tab']");
+  if (tab) { selectStep(tab, false); return; }
+  const pick = e.target.closest('.cpick');
+  if (pick) { pickCard(pick); return; }
+  const sc = e.target.closest('[data-scroll]');
+  if (sc) { const t = homeScope().querySelector(`[data-anchor='${sc.dataset.scroll}']`); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  const chip = e.target.closest('.askchip');
+  if (chip) {
+    const box = homeScope().querySelector('.qsearch');
+    const on = !chip.classList.contains('on');
+    homeScope().querySelectorAll('.askchip').forEach(c => c.classList.remove('on'));
+    chip.classList.toggle('on', on);
+    box.value = on ? chip.textContent : '';
+    search(on ? chip.dataset.q : '');
+    if (on) homeScope().querySelector('.cat').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+});
+
+// ---------- 搜索：只在当前身份的卡片里找；说法不同时按字的重合度匹配 ----------
+const STOP = new Set('的了吗呢么怎什呀啊吧是不有没还会要能和跟与我们这那个一'.split(''));
+// 领导的说法和卡片用词不一样时，换成卡片里的词再找
+const SYN = [['去年', '同期'], ['同比', '同期'], ['往年', '同期'], ['扩散', '天气'], ['冷空气', '天气'], ['下雨', '降水'], ['报错', '报得准'],
+  ['准不准', '报得准'], ['外地', '传来'], ['传输', '传来'], ['外来', '传来'], ['浮尘', '沙尘'], ['扬沙', '沙尘'], ['考核', '目标'], ['指标', '目标']];
+function match(text, v) {
+  if (!v) return true;
+  if (text.includes(v)) return true;
+  for (const [a, b] of SYN) if (v.includes(a) && text.includes(b)) return true;
+  const chars = [...new Set([...v])].filter(c => !STOP.has(c) && c.trim());
+  if (chars.length < 2) return false;
+  return chars.filter(c => text.includes(c)).length / chars.length >= 0.75;
+}
+function search(raw) {
+  const v = raw.trim().toLowerCase();
+  const scope = homeScope();
+  let n = 0;
+  scope.querySelectorAll('.cardlink').forEach(a => {
+    const hit = match(a.dataset.text.toLowerCase(), v);
+    a.hidden = !hit;
+    if (hit) n++;
+  });
+  scope.querySelectorAll('.grp').forEach(g => { g.hidden = !g.querySelector('.cardlink:not([hidden])'); });
+  document.getElementById('nores').hidden = n > 0;
+}
+document.getElementById('q').addEventListener('input', e => {
+  if (parse().route !== 'home') location.hash = '#home';
+  search(e.target.value);
+  if (e.target.value.trim()) homeScope().querySelector('.cat').scrollIntoView({ block: 'start' });
+});
+document.querySelectorAll('.qsearch').forEach(box => box.addEventListener('input', () => {
+  homeScope().querySelectorAll('.askchip').forEach(c => c.classList.remove('on'));
+  search(box.value);
+}));
+
+// ---------- 首页首屏：选身份的两个按钮。选完直接跳到“预报指令卡” ----------
+document.addEventListener('click', e => {
+  const rb = e.target.closest('.mrole');
+  if (!rb) return;
+  setRole(rb.dataset.role); showProgress(); showContinue();
+  const t = homeScope().querySelector("[data-anchor='cards']");
+  if (t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+});
+
+// ---------- 启动：没有选过身份时先请读者选择（首页首屏自带选择，不弹窗） ----------
+const saved = store.get('role');
+if (saved) setRole(saved);
+const startRoute = (location.hash || '#home').slice(1).split('/')[0];
+if (!saved && !/^#(city|prov)/.test(location.hash) && startRoute !== 'home' && startRoute !== '') { chooser.hidden = false; }
+go();

@@ -1,0 +1,2439 @@
+{
+  "rows": [
+    {
+      "date": "2054-01-17",
+      "model": "动态择优 OEF",
+      "pollutant": "AQI",
+      "fc": 102,
+      "obs": 114.0
+    },
+    {
+      "date": "2054-01-17",
+      "model": "动态择优 OEF",
+      "pollutant": "PM25",
+      "fc": 62.0,
+      "obs": 75.0
+    },
+    {
+      "date": "2054-01-17",
+      "model": "动态择优 OEF",
+      "pollutant": "O3",
+      "fc": 54.0,
+      "obs": 71.0
+    },
+    {
+      "date": "2054-01-17",
+      "model": "神经网络 DNN",
+      "pollutant": "AQI",
+      "fc": 137,
+      "obs": 114.0
+    },
+    {
+      "date": "2054-01-17",
+      "model": "神经网络 DNN",
+      "pollutant": "PM25",
+      "fc": 100.0,
+      "obs": 75.0
+    },
+    {
+      "date": "2054-01-17",
+      "model": "神经网络 DNN",
+      "pollutant": "O3",
+      "fc": 48.0,
+      "obs": 71.0
+    },
+    {
+      "date": "2054-01-17",
+      "model": "MODELA",
+      "pollutant": "AQI",
+      "fc": 134,
+      "obs": 114.0
+    },
+    {
+      "date": "2054-01-17",
+      "model": "MODELA",
+      "pollutant": "PM25",
+      "fc": 97.0,
+      "obs": 75.0
+    },
+    {
+      "date": "2054-01-17",
+      "model": "MODELA",
+      "pollutant": "O3",
+      "fc": 47.0,
+      "obs": 71.0
+    },
+    {
+      "date": "2054-01-17",
+      "model": "CAMx",
+      "pollutant": "AQI",
+      "fc": 106,
+      "obs": 114.0
+    },
+    {
+      "date": "2054-01-17",
+      "model": "CAMx",
+      "pollutant": "PM25",
+      "fc": 66.0,
+      "obs": 75.0
+    },
+    {
+      "date": "2054-01-17",
+      "model": "CAMx",
+      "pollutant": "O3",
+      "fc": 75.0,
+      "obs": 71.0
+    },
+    {
+      "date": "2054-01-17",
+      "model": "CMAQ",
+      "pollutant": "AQI",
+      "fc": 119,
+      "obs": 114.0
+    },
+    {
+      "date": "2054-01-17",
+      "model": "CMAQ",
+      "pollutant": "PM25",
+      "fc": 80.0,
+      "obs": 75.0
+    },
+    {
+      "date": "2054-01-17",
+      "model": "CMAQ",
+      "pollutant": "O3",
+      "fc": 94.0,
+      "obs": 71.0
+    },
+    {
+      "date": "2054-01-17",
+      "model": "NAQPMS",
+      "pollutant": "AQI",
+      "fc": 98,
+      "obs": 114.0
+    },
+    {
+      "date": "2054-01-17",
+      "model": "NAQPMS",
+      "pollutant": "PM25",
+      "fc": 59.0,
+      "obs": 75.0
+    },
+    {
+      "date": "2054-01-17",
+      "model": "NAQPMS",
+      "pollutant": "O3",
+      "fc": 78.0,
+      "obs": 71.0
+    },
+    {
+      "date": "2054-01-17",
+      "model": "WRF-Chem",
+      "pollutant": "AQI",
+      "fc": 111,
+      "obs": 114.0
+    },
+    {
+      "date": "2054-01-17",
+      "model": "WRF-Chem",
+      "pollutant": "PM25",
+      "fc": 72.0,
+      "obs": 75.0
+    },
+    {
+      "date": "2054-01-17",
+      "model": "WRF-Chem",
+      "pollutant": "O3",
+      "fc": 69.0,
+      "obs": 71.0
+    },
+    {
+      "date": "2054-01-18",
+      "model": "动态择优 OEF",
+      "pollutant": "AQI",
+      "fc": 118,
+      "obs": 139.0
+    },
+    {
+      "date": "2054-01-18",
+      "model": "动态择优 OEF",
+      "pollutant": "PM25",
+      "fc": 79.0,
+      "obs": 102.0
+    },
+    {
+      "date": "2054-01-18",
+      "model": "动态择优 OEF",
+      "pollutant": "O3",
+      "fc": 53.0,
+      "obs": 27.0
+    },
+    {
+      "date": "2054-01-18",
+      "model": "神经网络 DNN",
+      "pollutant": "AQI",
+      "fc": 125,
+      "obs": 139.0
+    },
+    {
+      "date": "2054-01-18",
+      "model": "神经网络 DNN",
+      "pollutant": "PM25",
+      "fc": 87.0,
+      "obs": 102.0
+    },
+    {
+      "date": "2054-01-18",
+      "model": "神经网络 DNN",
+      "pollutant": "O3",
+      "fc": 36.0,
+      "obs": 27.0
+    },
+    {
+      "date": "2054-01-18",
+      "model": "MODELA",
+      "pollutant": "AQI",
+      "fc": 121,
+      "obs": 139.0
+    },
+    {
+      "date": "2054-01-18",
+      "model": "MODELA",
+      "pollutant": "PM25",
+      "fc": 83.0,
+      "obs": 102.0
+    },
+    {
+      "date": "2054-01-18",
+      "model": "MODELA",
+      "pollutant": "O3",
+      "fc": 34.0,
+      "obs": 27.0
+    },
+    {
+      "date": "2054-01-18",
+      "model": "CAMx",
+      "pollutant": "AQI",
+      "fc": 128,
+      "obs": 139.0
+    },
+    {
+      "date": "2054-01-18",
+      "model": "CAMx",
+      "pollutant": "PM25",
+      "fc": 90.0,
+      "obs": 102.0
+    },
+    {
+      "date": "2054-01-18",
+      "model": "CAMx",
+      "pollutant": "O3",
+      "fc": 58.0,
+      "obs": 27.0
+    },
+    {
+      "date": "2054-01-18",
+      "model": "CMAQ",
+      "pollutant": "AQI",
+      "fc": 133,
+      "obs": 139.0
+    },
+    {
+      "date": "2054-01-18",
+      "model": "CMAQ",
+      "pollutant": "PM25",
+      "fc": 96.0,
+      "obs": 102.0
+    },
+    {
+      "date": "2054-01-18",
+      "model": "CMAQ",
+      "pollutant": "O3",
+      "fc": 69.0,
+      "obs": 27.0
+    },
+    {
+      "date": "2054-01-18",
+      "model": "NAQPMS",
+      "pollutant": "AQI",
+      "fc": 128,
+      "obs": 139.0
+    },
+    {
+      "date": "2054-01-18",
+      "model": "NAQPMS",
+      "pollutant": "PM25",
+      "fc": 90.0,
+      "obs": 102.0
+    },
+    {
+      "date": "2054-01-18",
+      "model": "NAQPMS",
+      "pollutant": "O3",
+      "fc": 42.0,
+      "obs": 27.0
+    },
+    {
+      "date": "2054-01-18",
+      "model": "WRF-Chem",
+      "pollutant": "AQI",
+      "fc": 136,
+      "obs": 139.0
+    },
+    {
+      "date": "2054-01-18",
+      "model": "WRF-Chem",
+      "pollutant": "PM25",
+      "fc": 99.0,
+      "obs": 102.0
+    },
+    {
+      "date": "2054-01-18",
+      "model": "WRF-Chem",
+      "pollutant": "O3",
+      "fc": 50.0,
+      "obs": 27.0
+    },
+    {
+      "date": "2054-01-19",
+      "model": "动态择优 OEF",
+      "pollutant": "AQI",
+      "fc": 96,
+      "obs": 63.0
+    },
+    {
+      "date": "2054-01-19",
+      "model": "动态择优 OEF",
+      "pollutant": "PM25",
+      "fc": 58.0,
+      "obs": 35.0
+    },
+    {
+      "date": "2054-01-19",
+      "model": "动态择优 OEF",
+      "pollutant": "O3",
+      "fc": 56.0,
+      "obs": 47.0
+    },
+    {
+      "date": "2054-01-19",
+      "model": "神经网络 DNN",
+      "pollutant": "AQI",
+      "fc": 105,
+      "obs": 63.0
+    },
+    {
+      "date": "2054-01-19",
+      "model": "神经网络 DNN",
+      "pollutant": "PM25",
+      "fc": 43.0,
+      "obs": 35.0
+    },
+    {
+      "date": "2054-01-19",
+      "model": "神经网络 DNN",
+      "pollutant": "O3",
+      "fc": 53.0,
+      "obs": 47.0
+    },
+    {
+      "date": "2054-01-19",
+      "model": "MODELA",
+      "pollutant": "AQI",
+      "fc": 99,
+      "obs": 63.0
+    },
+    {
+      "date": "2054-01-19",
+      "model": "MODELA",
+      "pollutant": "PM25",
+      "fc": 36.0,
+      "obs": 35.0
+    },
+    {
+      "date": "2054-01-19",
+      "model": "MODELA",
+      "pollutant": "O3",
+      "fc": 48.0,
+      "obs": 47.0
+    },
+    {
+      "date": "2054-01-19",
+      "model": "CAMx",
+      "pollutant": "AQI",
+      "fc": 66,
+      "obs": 63.0
+    },
+    {
+      "date": "2054-01-19",
+      "model": "CAMx",
+      "pollutant": "PM25",
+      "fc": 43.0,
+      "obs": 35.0
+    },
+    {
+      "date": "2054-01-19",
+      "model": "CAMx",
+      "pollutant": "O3",
+      "fc": 68.0,
+      "obs": 47.0
+    },
+    {
+      "date": "2054-01-19",
+      "model": "CMAQ",
+      "pollutant": "AQI",
+      "fc": 76,
+      "obs": 63.0
+    },
+    {
+      "date": "2054-01-19",
+      "model": "CMAQ",
+      "pollutant": "PM25",
+      "fc": 48.0,
+      "obs": 35.0
+    },
+    {
+      "date": "2054-01-19",
+      "model": "CMAQ",
+      "pollutant": "O3",
+      "fc": 87.0,
+      "obs": 47.0
+    },
+    {
+      "date": "2054-01-19",
+      "model": "NAQPMS",
+      "pollutant": "AQI",
+      "fc": 88,
+      "obs": 63.0
+    },
+    {
+      "date": "2054-01-19",
+      "model": "NAQPMS",
+      "pollutant": "PM25",
+      "fc": 54.0,
+      "obs": 35.0
+    },
+    {
+      "date": "2054-01-19",
+      "model": "NAQPMS",
+      "pollutant": "O3",
+      "fc": 64.0,
+      "obs": 47.0
+    },
+    {
+      "date": "2054-01-19",
+      "model": "WRF-Chem",
+      "pollutant": "AQI",
+      "fc": 76,
+      "obs": 63.0
+    },
+    {
+      "date": "2054-01-19",
+      "model": "WRF-Chem",
+      "pollutant": "PM25",
+      "fc": 48.0,
+      "obs": 35.0
+    },
+    {
+      "date": "2054-01-19",
+      "model": "WRF-Chem",
+      "pollutant": "O3",
+      "fc": 77.0,
+      "obs": 47.0
+    },
+    {
+      "date": "2054-01-20",
+      "model": "动态择优 OEF",
+      "pollutant": "AQI",
+      "fc": 74,
+      "obs": 34.0
+    },
+    {
+      "date": "2054-01-20",
+      "model": "动态择优 OEF",
+      "pollutant": "PM25",
+      "fc": 40.0,
+      "obs": 20.0
+    },
+    {
+      "date": "2054-01-20",
+      "model": "动态择优 OEF",
+      "pollutant": "O3",
+      "fc": 41.0,
+      "obs": 54.0
+    },
+    {
+      "date": "2054-01-20",
+      "model": "神经网络 DNN",
+      "pollutant": "AQI",
+      "fc": 62,
+      "obs": 34.0
+    },
+    {
+      "date": "2054-01-20",
+      "model": "神经网络 DNN",
+      "pollutant": "PM25",
+      "fc": 41.0,
+      "obs": 20.0
+    },
+    {
+      "date": "2054-01-20",
+      "model": "神经网络 DNN",
+      "pollutant": "O3",
+      "fc": 73.0,
+      "obs": 54.0
+    },
+    {
+      "date": "2054-01-20",
+      "model": "MODELA",
+      "pollutant": "AQI",
+      "fc": 42,
+      "obs": 34.0
+    },
+    {
+      "date": "2054-01-20",
+      "model": "MODELA",
+      "pollutant": "PM25",
+      "fc": 18.0,
+      "obs": 20.0
+    },
+    {
+      "date": "2054-01-20",
+      "model": "MODELA",
+      "pollutant": "O3",
+      "fc": 48.0,
+      "obs": 54.0
+    },
+    {
+      "date": "2054-01-20",
+      "model": "CAMx",
+      "pollutant": "AQI",
+      "fc": 72,
+      "obs": 34.0
+    },
+    {
+      "date": "2054-01-20",
+      "model": "CAMx",
+      "pollutant": "PM25",
+      "fc": 46.0,
+      "obs": 20.0
+    },
+    {
+      "date": "2054-01-20",
+      "model": "CAMx",
+      "pollutant": "O3",
+      "fc": 57.0,
+      "obs": 54.0
+    },
+    {
+      "date": "2054-01-20",
+      "model": "CMAQ",
+      "pollutant": "AQI",
+      "fc": 74,
+      "obs": 34.0
+    },
+    {
+      "date": "2054-01-20",
+      "model": "CMAQ",
+      "pollutant": "PM25",
+      "fc": 47.0,
+      "obs": 20.0
+    },
+    {
+      "date": "2054-01-20",
+      "model": "CMAQ",
+      "pollutant": "O3",
+      "fc": 67.0,
+      "obs": 54.0
+    },
+    {
+      "date": "2054-01-20",
+      "model": "NAQPMS",
+      "pollutant": "AQI",
+      "fc": 90,
+      "obs": 34.0
+    },
+    {
+      "date": "2054-01-20",
+      "model": "NAQPMS",
+      "pollutant": "PM25",
+      "fc": 55.0,
+      "obs": 20.0
+    },
+    {
+      "date": "2054-01-20",
+      "model": "NAQPMS",
+      "pollutant": "O3",
+      "fc": 44.0,
+      "obs": 54.0
+    },
+    {
+      "date": "2054-01-20",
+      "model": "WRF-Chem",
+      "pollutant": "AQI",
+      "fc": 84,
+      "obs": 34.0
+    },
+    {
+      "date": "2054-01-20",
+      "model": "WRF-Chem",
+      "pollutant": "PM25",
+      "fc": 52.0,
+      "obs": 20.0
+    },
+    {
+      "date": "2054-01-20",
+      "model": "WRF-Chem",
+      "pollutant": "O3",
+      "fc": 57.0,
+      "obs": 54.0
+    },
+    {
+      "date": "2054-01-21",
+      "model": "动态择优 OEF",
+      "pollutant": "AQI",
+      "fc": 62,
+      "obs": 66.0
+    },
+    {
+      "date": "2054-01-21",
+      "model": "动态择优 OEF",
+      "pollutant": "PM25",
+      "fc": 41.0,
+      "obs": 43.0
+    },
+    {
+      "date": "2054-01-21",
+      "model": "动态择优 OEF",
+      "pollutant": "O3",
+      "fc": 48.0,
+      "obs": 50.0
+    },
+    {
+      "date": "2054-01-21",
+      "model": "神经网络 DNN",
+      "pollutant": "AQI",
+      "fc": 68,
+      "obs": 66.0
+    },
+    {
+      "date": "2054-01-21",
+      "model": "神经网络 DNN",
+      "pollutant": "PM25",
+      "fc": 44.0,
+      "obs": 43.0
+    },
+    {
+      "date": "2054-01-21",
+      "model": "神经网络 DNN",
+      "pollutant": "O3",
+      "fc": 60.0,
+      "obs": 50.0
+    },
+    {
+      "date": "2054-01-21",
+      "model": "MODELA",
+      "pollutant": "AQI",
+      "fc": 76,
+      "obs": 66.0
+    },
+    {
+      "date": "2054-01-21",
+      "model": "MODELA",
+      "pollutant": "PM25",
+      "fc": 48.0,
+      "obs": 43.0
+    },
+    {
+      "date": "2054-01-21",
+      "model": "MODELA",
+      "pollutant": "O3",
+      "fc": 41.0,
+      "obs": 50.0
+    },
+    {
+      "date": "2054-01-21",
+      "model": "CAMx",
+      "pollutant": "AQI",
+      "fc": 102,
+      "obs": 66.0
+    },
+    {
+      "date": "2054-01-21",
+      "model": "CAMx",
+      "pollutant": "PM25",
+      "fc": 62.0,
+      "obs": 43.0
+    },
+    {
+      "date": "2054-01-21",
+      "model": "CAMx",
+      "pollutant": "O3",
+      "fc": 75.0,
+      "obs": 50.0
+    },
+    {
+      "date": "2054-01-21",
+      "model": "CMAQ",
+      "pollutant": "AQI",
+      "fc": 68,
+      "obs": 66.0
+    },
+    {
+      "date": "2054-01-21",
+      "model": "CMAQ",
+      "pollutant": "PM25",
+      "fc": 44.0,
+      "obs": 43.0
+    },
+    {
+      "date": "2054-01-21",
+      "model": "CMAQ",
+      "pollutant": "O3",
+      "fc": 75.0,
+      "obs": 50.0
+    },
+    {
+      "date": "2054-01-21",
+      "model": "NAQPMS",
+      "pollutant": "AQI",
+      "fc": 86,
+      "obs": 66.0
+    },
+    {
+      "date": "2054-01-21",
+      "model": "NAQPMS",
+      "pollutant": "PM25",
+      "fc": 53.0,
+      "obs": 43.0
+    },
+    {
+      "date": "2054-01-21",
+      "model": "NAQPMS",
+      "pollutant": "O3",
+      "fc": 58.0,
+      "obs": 50.0
+    },
+    {
+      "date": "2054-01-21",
+      "model": "WRF-Chem",
+      "pollutant": "AQI",
+      "fc": 84,
+      "obs": 66.0
+    },
+    {
+      "date": "2054-01-21",
+      "model": "WRF-Chem",
+      "pollutant": "PM25",
+      "fc": 52.0,
+      "obs": 43.0
+    },
+    {
+      "date": "2054-01-21",
+      "model": "WRF-Chem",
+      "pollutant": "O3",
+      "fc": 67.0,
+      "obs": 50.0
+    },
+    {
+      "date": "2054-01-22",
+      "model": "动态择优 OEF",
+      "pollutant": "AQI",
+      "fc": 80,
+      "obs": 118.0
+    },
+    {
+      "date": "2054-01-22",
+      "model": "动态择优 OEF",
+      "pollutant": "PM25",
+      "fc": 50.0,
+      "obs": 79.0
+    },
+    {
+      "date": "2054-01-22",
+      "model": "动态择优 OEF",
+      "pollutant": "O3",
+      "fc": 40.0,
+      "obs": 45.0
+    },
+    {
+      "date": "2054-01-22",
+      "model": "神经网络 DNN",
+      "pollutant": "AQI",
+      "fc": 117,
+      "obs": 118.0
+    },
+    {
+      "date": "2054-01-22",
+      "model": "神经网络 DNN",
+      "pollutant": "PM25",
+      "fc": 78.0,
+      "obs": 79.0
+    },
+    {
+      "date": "2054-01-22",
+      "model": "神经网络 DNN",
+      "pollutant": "O3",
+      "fc": 47.0,
+      "obs": 45.0
+    },
+    {
+      "date": "2054-01-22",
+      "model": "MODELA",
+      "pollutant": "AQI",
+      "fc": 116,
+      "obs": 118.0
+    },
+    {
+      "date": "2054-01-22",
+      "model": "MODELA",
+      "pollutant": "PM25",
+      "fc": 77.0,
+      "obs": 79.0
+    },
+    {
+      "date": "2054-01-22",
+      "model": "MODELA",
+      "pollutant": "O3",
+      "fc": 38.0,
+      "obs": 45.0
+    },
+    {
+      "date": "2054-01-22",
+      "model": "CAMx",
+      "pollutant": "AQI",
+      "fc": 107,
+      "obs": 118.0
+    },
+    {
+      "date": "2054-01-22",
+      "model": "CAMx",
+      "pollutant": "PM25",
+      "fc": 67.0,
+      "obs": 79.0
+    },
+    {
+      "date": "2054-01-22",
+      "model": "CAMx",
+      "pollutant": "O3",
+      "fc": 68.0,
+      "obs": 45.0
+    },
+    {
+      "date": "2054-01-22",
+      "model": "CMAQ",
+      "pollutant": "AQI",
+      "fc": 102,
+      "obs": 118.0
+    },
+    {
+      "date": "2054-01-22",
+      "model": "CMAQ",
+      "pollutant": "PM25",
+      "fc": 62.0,
+      "obs": 79.0
+    },
+    {
+      "date": "2054-01-22",
+      "model": "CMAQ",
+      "pollutant": "O3",
+      "fc": 61.0,
+      "obs": 45.0
+    },
+    {
+      "date": "2054-01-22",
+      "model": "NAQPMS",
+      "pollutant": "AQI",
+      "fc": 104,
+      "obs": 118.0
+    },
+    {
+      "date": "2054-01-22",
+      "model": "NAQPMS",
+      "pollutant": "PM25",
+      "fc": 64.0,
+      "obs": 79.0
+    },
+    {
+      "date": "2054-01-22",
+      "model": "NAQPMS",
+      "pollutant": "O3",
+      "fc": 50.0,
+      "obs": 45.0
+    },
+    {
+      "date": "2054-01-22",
+      "model": "WRF-Chem",
+      "pollutant": "AQI",
+      "fc": 104,
+      "obs": 118.0
+    },
+    {
+      "date": "2054-01-22",
+      "model": "WRF-Chem",
+      "pollutant": "PM25",
+      "fc": 64.0,
+      "obs": 79.0
+    },
+    {
+      "date": "2054-01-22",
+      "model": "WRF-Chem",
+      "pollutant": "O3",
+      "fc": 57.0,
+      "obs": 45.0
+    },
+    {
+      "date": "2054-01-23",
+      "model": "动态择优 OEF",
+      "pollutant": "AQI",
+      "fc": 113,
+      "obs": 156.0
+    },
+    {
+      "date": "2054-01-23",
+      "model": "动态择优 OEF",
+      "pollutant": "PM25",
+      "fc": 74.0,
+      "obs": 119.0
+    },
+    {
+      "date": "2054-01-23",
+      "model": "动态择优 OEF",
+      "pollutant": "O3",
+      "fc": 43.0,
+      "obs": 50.0
+    },
+    {
+      "date": "2054-01-23",
+      "model": "神经网络 DNN",
+      "pollutant": "AQI",
+      "fc": 156,
+      "obs": 156.0
+    },
+    {
+      "date": "2054-01-23",
+      "model": "神经网络 DNN",
+      "pollutant": "PM25",
+      "fc": 119.0,
+      "obs": 119.0
+    },
+    {
+      "date": "2054-01-23",
+      "model": "神经网络 DNN",
+      "pollutant": "O3",
+      "fc": 54.0,
+      "obs": 50.0
+    },
+    {
+      "date": "2054-01-23",
+      "model": "MODELA",
+      "pollutant": "AQI",
+      "fc": 152,
+      "obs": 156.0
+    },
+    {
+      "date": "2054-01-23",
+      "model": "MODELA",
+      "pollutant": "PM25",
+      "fc": 116.0,
+      "obs": 119.0
+    },
+    {
+      "date": "2054-01-23",
+      "model": "MODELA",
+      "pollutant": "O3",
+      "fc": 48.0,
+      "obs": 50.0
+    },
+    {
+      "date": "2054-01-23",
+      "model": "CAMx",
+      "pollutant": "AQI",
+      "fc": 120,
+      "obs": 156.0
+    },
+    {
+      "date": "2054-01-23",
+      "model": "CAMx",
+      "pollutant": "PM25",
+      "fc": 81.0,
+      "obs": 119.0
+    },
+    {
+      "date": "2054-01-23",
+      "model": "CAMx",
+      "pollutant": "O3",
+      "fc": 70.0,
+      "obs": 50.0
+    },
+    {
+      "date": "2054-01-23",
+      "model": "CMAQ",
+      "pollutant": "AQI",
+      "fc": 118,
+      "obs": 156.0
+    },
+    {
+      "date": "2054-01-23",
+      "model": "CMAQ",
+      "pollutant": "PM25",
+      "fc": 79.0,
+      "obs": 119.0
+    },
+    {
+      "date": "2054-01-23",
+      "model": "CMAQ",
+      "pollutant": "O3",
+      "fc": 63.0,
+      "obs": 50.0
+    },
+    {
+      "date": "2054-01-23",
+      "model": "NAQPMS",
+      "pollutant": "AQI",
+      "fc": 130,
+      "obs": 156.0
+    },
+    {
+      "date": "2054-01-23",
+      "model": "NAQPMS",
+      "pollutant": "PM25",
+      "fc": 92.0,
+      "obs": 119.0
+    },
+    {
+      "date": "2054-01-23",
+      "model": "NAQPMS",
+      "pollutant": "O3",
+      "fc": 45.0,
+      "obs": 50.0
+    },
+    {
+      "date": "2054-01-23",
+      "model": "WRF-Chem",
+      "pollutant": "AQI",
+      "fc": 124,
+      "obs": 156.0
+    },
+    {
+      "date": "2054-01-23",
+      "model": "WRF-Chem",
+      "pollutant": "PM25",
+      "fc": 86.0,
+      "obs": 119.0
+    },
+    {
+      "date": "2054-01-23",
+      "model": "WRF-Chem",
+      "pollutant": "O3",
+      "fc": 51.0,
+      "obs": 50.0
+    },
+    {
+      "date": "2054-01-24",
+      "model": "动态择优 OEF",
+      "pollutant": "AQI",
+      "fc": 150,
+      "obs": 188.0
+    },
+    {
+      "date": "2054-01-24",
+      "model": "动态择优 OEF",
+      "pollutant": "PM25",
+      "fc": 115.0,
+      "obs": 141.0
+    },
+    {
+      "date": "2054-01-24",
+      "model": "动态择优 OEF",
+      "pollutant": "O3",
+      "fc": 50.0,
+      "obs": 75.0
+    },
+    {
+      "date": "2054-01-24",
+      "model": "神经网络 DNN",
+      "pollutant": "AQI",
+      "fc": 190,
+      "obs": 188.0
+    },
+    {
+      "date": "2054-01-24",
+      "model": "神经网络 DNN",
+      "pollutant": "PM25",
+      "fc": 143.0,
+      "obs": 141.0
+    },
+    {
+      "date": "2054-01-24",
+      "model": "神经网络 DNN",
+      "pollutant": "O3",
+      "fc": 39.0,
+      "obs": 75.0
+    },
+    {
+      "date": "2054-01-24",
+      "model": "MODELA",
+      "pollutant": "AQI",
+      "fc": 204,
+      "obs": 188.0
+    },
+    {
+      "date": "2054-01-24",
+      "model": "MODELA",
+      "pollutant": "PM25",
+      "fc": 154.0,
+      "obs": 141.0
+    },
+    {
+      "date": "2054-01-24",
+      "model": "MODELA",
+      "pollutant": "O3",
+      "fc": 39.0,
+      "obs": 75.0
+    },
+    {
+      "date": "2054-01-24",
+      "model": "CAMx",
+      "pollutant": "AQI",
+      "fc": 116,
+      "obs": 188.0
+    },
+    {
+      "date": "2054-01-24",
+      "model": "CAMx",
+      "pollutant": "PM25",
+      "fc": 77.0,
+      "obs": 141.0
+    },
+    {
+      "date": "2054-01-24",
+      "model": "CAMx",
+      "pollutant": "O3",
+      "fc": 71.0,
+      "obs": 75.0
+    },
+    {
+      "date": "2054-01-24",
+      "model": "CMAQ",
+      "pollutant": "AQI",
+      "fc": 135,
+      "obs": 188.0
+    },
+    {
+      "date": "2054-01-24",
+      "model": "CMAQ",
+      "pollutant": "PM25",
+      "fc": 98.0,
+      "obs": 141.0
+    },
+    {
+      "date": "2054-01-24",
+      "model": "CMAQ",
+      "pollutant": "O3",
+      "fc": 66.0,
+      "obs": 75.0
+    },
+    {
+      "date": "2054-01-24",
+      "model": "NAQPMS",
+      "pollutant": "AQI",
+      "fc": 123,
+      "obs": 188.0
+    },
+    {
+      "date": "2054-01-24",
+      "model": "NAQPMS",
+      "pollutant": "PM25",
+      "fc": 85.0,
+      "obs": 141.0
+    },
+    {
+      "date": "2054-01-24",
+      "model": "NAQPMS",
+      "pollutant": "O3",
+      "fc": 50.0,
+      "obs": 75.0
+    },
+    {
+      "date": "2054-01-24",
+      "model": "WRF-Chem",
+      "pollutant": "AQI",
+      "fc": 119,
+      "obs": 188.0
+    },
+    {
+      "date": "2054-01-24",
+      "model": "WRF-Chem",
+      "pollutant": "PM25",
+      "fc": 80.0,
+      "obs": 141.0
+    },
+    {
+      "date": "2054-01-24",
+      "model": "WRF-Chem",
+      "pollutant": "O3",
+      "fc": 55.0,
+      "obs": 75.0
+    },
+    {
+      "date": "2054-01-25",
+      "model": "动态择优 OEF",
+      "pollutant": "AQI",
+      "fc": 199,
+      "obs": 195.0
+    },
+    {
+      "date": "2054-01-25",
+      "model": "动态择优 OEF",
+      "pollutant": "PM25",
+      "fc": 149.0,
+      "obs": 146.0
+    },
+    {
+      "date": "2054-01-25",
+      "model": "动态择优 OEF",
+      "pollutant": "O3",
+      "fc": 67.0,
+      "obs": 26.0
+    },
+    {
+      "date": "2054-01-25",
+      "model": "神经网络 DNN",
+      "pollutant": "AQI",
+      "fc": 163,
+      "obs": 195.0
+    },
+    {
+      "date": "2054-01-25",
+      "model": "神经网络 DNN",
+      "pollutant": "PM25",
+      "fc": 124.0,
+      "obs": 146.0
+    },
+    {
+      "date": "2054-01-25",
+      "model": "神经网络 DNN",
+      "pollutant": "O3",
+      "fc": 48.0,
+      "obs": 26.0
+    },
+    {
+      "date": "2054-01-25",
+      "model": "MODELA",
+      "pollutant": "AQI",
+      "fc": 158,
+      "obs": 195.0
+    },
+    {
+      "date": "2054-01-25",
+      "model": "MODELA",
+      "pollutant": "PM25",
+      "fc": 120.0,
+      "obs": 146.0
+    },
+    {
+      "date": "2054-01-25",
+      "model": "MODELA",
+      "pollutant": "O3",
+      "fc": 38.0,
+      "obs": 26.0
+    },
+    {
+      "date": "2054-01-25",
+      "model": "CAMx",
+      "pollutant": "AQI",
+      "fc": 137,
+      "obs": 195.0
+    },
+    {
+      "date": "2054-01-25",
+      "model": "CAMx",
+      "pollutant": "PM25",
+      "fc": 100.0,
+      "obs": 146.0
+    },
+    {
+      "date": "2054-01-25",
+      "model": "CAMx",
+      "pollutant": "O3",
+      "fc": 90.0,
+      "obs": 26.0
+    },
+    {
+      "date": "2054-01-25",
+      "model": "CMAQ",
+      "pollutant": "AQI",
+      "fc": 136,
+      "obs": 195.0
+    },
+    {
+      "date": "2054-01-25",
+      "model": "CMAQ",
+      "pollutant": "PM25",
+      "fc": 99.0,
+      "obs": 146.0
+    },
+    {
+      "date": "2054-01-25",
+      "model": "CMAQ",
+      "pollutant": "O3",
+      "fc": 115.0,
+      "obs": 26.0
+    },
+    {
+      "date": "2054-01-25",
+      "model": "NAQPMS",
+      "pollutant": "AQI",
+      "fc": 136,
+      "obs": 195.0
+    },
+    {
+      "date": "2054-01-25",
+      "model": "NAQPMS",
+      "pollutant": "PM25",
+      "fc": 99.0,
+      "obs": 146.0
+    },
+    {
+      "date": "2054-01-25",
+      "model": "NAQPMS",
+      "pollutant": "O3",
+      "fc": 64.0,
+      "obs": 26.0
+    },
+    {
+      "date": "2054-01-25",
+      "model": "WRF-Chem",
+      "pollutant": "AQI",
+      "fc": 148,
+      "obs": 195.0
+    },
+    {
+      "date": "2054-01-25",
+      "model": "WRF-Chem",
+      "pollutant": "PM25",
+      "fc": 112.0,
+      "obs": 146.0
+    },
+    {
+      "date": "2054-01-25",
+      "model": "WRF-Chem",
+      "pollutant": "O3",
+      "fc": 85.0,
+      "obs": 26.0
+    },
+    {
+      "date": "2054-01-26",
+      "model": "动态择优 OEF",
+      "pollutant": "AQI",
+      "fc": 195,
+      "obs": 142.0
+    },
+    {
+      "date": "2054-01-26",
+      "model": "动态择优 OEF",
+      "pollutant": "PM25",
+      "fc": 146.0,
+      "obs": 106.0
+    },
+    {
+      "date": "2054-01-26",
+      "model": "动态择优 OEF",
+      "pollutant": "O3",
+      "fc": 46.0,
+      "obs": 55.0
+    },
+    {
+      "date": "2054-01-26",
+      "model": "神经网络 DNN",
+      "pollutant": "AQI",
+      "fc": 138,
+      "obs": 142.0
+    },
+    {
+      "date": "2054-01-26",
+      "model": "神经网络 DNN",
+      "pollutant": "PM25",
+      "fc": 101.0,
+      "obs": 106.0
+    },
+    {
+      "date": "2054-01-26",
+      "model": "神经网络 DNN",
+      "pollutant": "O3",
+      "fc": 49.0,
+      "obs": 55.0
+    },
+    {
+      "date": "2054-01-26",
+      "model": "MODELA",
+      "pollutant": "AQI",
+      "fc": 122,
+      "obs": 142.0
+    },
+    {
+      "date": "2054-01-26",
+      "model": "MODELA",
+      "pollutant": "PM25",
+      "fc": 84.0,
+      "obs": 106.0
+    },
+    {
+      "date": "2054-01-26",
+      "model": "MODELA",
+      "pollutant": "O3",
+      "fc": 44.0,
+      "obs": 55.0
+    },
+    {
+      "date": "2054-01-26",
+      "model": "CAMx",
+      "pollutant": "AQI",
+      "fc": 144,
+      "obs": 142.0
+    },
+    {
+      "date": "2054-01-26",
+      "model": "CAMx",
+      "pollutant": "PM25",
+      "fc": 108.0,
+      "obs": 106.0
+    },
+    {
+      "date": "2054-01-26",
+      "model": "CAMx",
+      "pollutant": "O3",
+      "fc": 81.0,
+      "obs": 55.0
+    },
+    {
+      "date": "2054-01-26",
+      "model": "CMAQ",
+      "pollutant": "AQI",
+      "fc": 155,
+      "obs": 142.0
+    },
+    {
+      "date": "2054-01-26",
+      "model": "CMAQ",
+      "pollutant": "PM25",
+      "fc": 118.0,
+      "obs": 106.0
+    },
+    {
+      "date": "2054-01-26",
+      "model": "CMAQ",
+      "pollutant": "O3",
+      "fc": 95.0,
+      "obs": 55.0
+    },
+    {
+      "date": "2054-01-26",
+      "model": "NAQPMS",
+      "pollutant": "AQI",
+      "fc": 176,
+      "obs": 142.0
+    },
+    {
+      "date": "2054-01-26",
+      "model": "NAQPMS",
+      "pollutant": "PM25",
+      "fc": 133.0,
+      "obs": 106.0
+    },
+    {
+      "date": "2054-01-26",
+      "model": "NAQPMS",
+      "pollutant": "O3",
+      "fc": 47.0,
+      "obs": 55.0
+    },
+    {
+      "date": "2054-01-26",
+      "model": "WRF-Chem",
+      "pollutant": "AQI",
+      "fc": 146,
+      "obs": 142.0
+    },
+    {
+      "date": "2054-01-26",
+      "model": "WRF-Chem",
+      "pollutant": "PM25",
+      "fc": 110.0,
+      "obs": 106.0
+    },
+    {
+      "date": "2054-01-26",
+      "model": "WRF-Chem",
+      "pollutant": "O3",
+      "fc": 77.0,
+      "obs": 55.0
+    },
+    {
+      "date": "2054-01-27",
+      "model": "动态择优 OEF",
+      "pollutant": "AQI",
+      "fc": 195,
+      "obs": 160.0
+    },
+    {
+      "date": "2054-01-27",
+      "model": "动态择优 OEF",
+      "pollutant": "PM25",
+      "fc": 146.0,
+      "obs": 107.0
+    },
+    {
+      "date": "2054-01-27",
+      "model": "动态择优 OEF",
+      "pollutant": "O3",
+      "fc": 41.0,
+      "obs": 59.0
+    },
+    {
+      "date": "2054-01-27",
+      "model": "神经网络 DNN",
+      "pollutant": "AQI",
+      "fc": 150,
+      "obs": 160.0
+    },
+    {
+      "date": "2054-01-27",
+      "model": "神经网络 DNN",
+      "pollutant": "PM25",
+      "fc": 114.0,
+      "obs": 107.0
+    },
+    {
+      "date": "2054-01-27",
+      "model": "神经网络 DNN",
+      "pollutant": "O3",
+      "fc": 47.0,
+      "obs": 59.0
+    },
+    {
+      "date": "2054-01-27",
+      "model": "MODELA",
+      "pollutant": "AQI",
+      "fc": 156,
+      "obs": 160.0
+    },
+    {
+      "date": "2054-01-27",
+      "model": "MODELA",
+      "pollutant": "PM25",
+      "fc": 119.0,
+      "obs": 107.0
+    },
+    {
+      "date": "2054-01-27",
+      "model": "MODELA",
+      "pollutant": "O3",
+      "fc": 36.0,
+      "obs": 59.0
+    },
+    {
+      "date": "2054-01-27",
+      "model": "CAMx",
+      "pollutant": "AQI",
+      "fc": 134,
+      "obs": 160.0
+    },
+    {
+      "date": "2054-01-27",
+      "model": "CAMx",
+      "pollutant": "PM25",
+      "fc": 97.0,
+      "obs": 107.0
+    },
+    {
+      "date": "2054-01-27",
+      "model": "CAMx",
+      "pollutant": "O3",
+      "fc": 63.0,
+      "obs": 59.0
+    },
+    {
+      "date": "2054-01-27",
+      "model": "CMAQ",
+      "pollutant": "AQI",
+      "fc": 147,
+      "obs": 160.0
+    },
+    {
+      "date": "2054-01-27",
+      "model": "CMAQ",
+      "pollutant": "PM25",
+      "fc": 111.0,
+      "obs": 107.0
+    },
+    {
+      "date": "2054-01-27",
+      "model": "CMAQ",
+      "pollutant": "O3",
+      "fc": 64.0,
+      "obs": 59.0
+    },
+    {
+      "date": "2054-01-27",
+      "model": "NAQPMS",
+      "pollutant": "AQI",
+      "fc": 152,
+      "obs": 160.0
+    },
+    {
+      "date": "2054-01-27",
+      "model": "NAQPMS",
+      "pollutant": "PM25",
+      "fc": 116.0,
+      "obs": 107.0
+    },
+    {
+      "date": "2054-01-27",
+      "model": "NAQPMS",
+      "pollutant": "O3",
+      "fc": 36.0,
+      "obs": 59.0
+    },
+    {
+      "date": "2054-01-27",
+      "model": "WRF-Chem",
+      "pollutant": "AQI",
+      "fc": 143,
+      "obs": 160.0
+    },
+    {
+      "date": "2054-01-27",
+      "model": "WRF-Chem",
+      "pollutant": "PM25",
+      "fc": 107.0,
+      "obs": 107.0
+    },
+    {
+      "date": "2054-01-27",
+      "model": "WRF-Chem",
+      "pollutant": "O3",
+      "fc": 45.0,
+      "obs": 59.0
+    },
+    {
+      "date": "2054-01-28",
+      "model": "动态择优 OEF",
+      "pollutant": "AQI",
+      "fc": 129,
+      "obs": 166.0
+    },
+    {
+      "date": "2054-01-28",
+      "model": "动态择优 OEF",
+      "pollutant": "PM25",
+      "fc": 91.0,
+      "obs": 126.0
+    },
+    {
+      "date": "2054-01-28",
+      "model": "动态择优 OEF",
+      "pollutant": "O3",
+      "fc": 46.0,
+      "obs": 79.0
+    },
+    {
+      "date": "2054-01-28",
+      "model": "神经网络 DNN",
+      "pollutant": "AQI",
+      "fc": 182,
+      "obs": 166.0
+    },
+    {
+      "date": "2054-01-28",
+      "model": "神经网络 DNN",
+      "pollutant": "PM25",
+      "fc": 137.0,
+      "obs": 126.0
+    },
+    {
+      "date": "2054-01-28",
+      "model": "神经网络 DNN",
+      "pollutant": "O3",
+      "fc": 48.0,
+      "obs": 79.0
+    },
+    {
+      "date": "2054-01-28",
+      "model": "MODELA",
+      "pollutant": "AQI",
+      "fc": 190,
+      "obs": 166.0
+    },
+    {
+      "date": "2054-01-28",
+      "model": "MODELA",
+      "pollutant": "PM25",
+      "fc": 143.0,
+      "obs": 126.0
+    },
+    {
+      "date": "2054-01-28",
+      "model": "MODELA",
+      "pollutant": "O3",
+      "fc": 40.0,
+      "obs": 79.0
+    },
+    {
+      "date": "2054-01-28",
+      "model": "CAMx",
+      "pollutant": "AQI",
+      "fc": 131,
+      "obs": 166.0
+    },
+    {
+      "date": "2054-01-28",
+      "model": "CAMx",
+      "pollutant": "PM25",
+      "fc": 94.0,
+      "obs": 126.0
+    },
+    {
+      "date": "2054-01-28",
+      "model": "CAMx",
+      "pollutant": "O3",
+      "fc": 70.0,
+      "obs": 79.0
+    },
+    {
+      "date": "2054-01-28",
+      "model": "CMAQ",
+      "pollutant": "AQI",
+      "fc": 149,
+      "obs": 166.0
+    },
+    {
+      "date": "2054-01-28",
+      "model": "CMAQ",
+      "pollutant": "PM25",
+      "fc": 113.0,
+      "obs": 126.0
+    },
+    {
+      "date": "2054-01-28",
+      "model": "CMAQ",
+      "pollutant": "O3",
+      "fc": 68.0,
+      "obs": 79.0
+    },
+    {
+      "date": "2054-01-28",
+      "model": "NAQPMS",
+      "pollutant": "AQI",
+      "fc": 150,
+      "obs": 166.0
+    },
+    {
+      "date": "2054-01-28",
+      "model": "NAQPMS",
+      "pollutant": "PM25",
+      "fc": 114.0,
+      "obs": 126.0
+    },
+    {
+      "date": "2054-01-28",
+      "model": "NAQPMS",
+      "pollutant": "O3",
+      "fc": 45.0,
+      "obs": 79.0
+    },
+    {
+      "date": "2054-01-28",
+      "model": "WRF-Chem",
+      "pollutant": "AQI",
+      "fc": 150,
+      "obs": 166.0
+    },
+    {
+      "date": "2054-01-28",
+      "model": "WRF-Chem",
+      "pollutant": "PM25",
+      "fc": 115.0,
+      "obs": 126.0
+    },
+    {
+      "date": "2054-01-28",
+      "model": "WRF-Chem",
+      "pollutant": "O3",
+      "fc": 55.0,
+      "obs": 79.0
+    },
+    {
+      "date": "2054-01-29",
+      "model": "动态择优 OEF",
+      "pollutant": "AQI",
+      "fc": 147,
+      "obs": 147.0
+    },
+    {
+      "date": "2054-01-29",
+      "model": "动态择优 OEF",
+      "pollutant": "PM25",
+      "fc": 111.0,
+      "obs": 111.0
+    },
+    {
+      "date": "2054-01-29",
+      "model": "动态择优 OEF",
+      "pollutant": "O3",
+      "fc": 63.0,
+      "obs": 35.0
+    },
+    {
+      "date": "2054-01-29",
+      "model": "神经网络 DNN",
+      "pollutant": "AQI",
+      "fc": 172,
+      "obs": 147.0
+    },
+    {
+      "date": "2054-01-29",
+      "model": "神经网络 DNN",
+      "pollutant": "PM25",
+      "fc": 130.0,
+      "obs": 111.0
+    },
+    {
+      "date": "2054-01-29",
+      "model": "神经网络 DNN",
+      "pollutant": "O3",
+      "fc": 47.0,
+      "obs": 35.0
+    },
+    {
+      "date": "2054-01-29",
+      "model": "MODELA",
+      "pollutant": "AQI",
+      "fc": 178,
+      "obs": 147.0
+    },
+    {
+      "date": "2054-01-29",
+      "model": "MODELA",
+      "pollutant": "PM25",
+      "fc": 134.0,
+      "obs": 111.0
+    },
+    {
+      "date": "2054-01-29",
+      "model": "MODELA",
+      "pollutant": "O3",
+      "fc": 29.0,
+      "obs": 35.0
+    },
+    {
+      "date": "2054-01-29",
+      "model": "CAMx",
+      "pollutant": "AQI",
+      "fc": 127,
+      "obs": 147.0
+    },
+    {
+      "date": "2054-01-29",
+      "model": "CAMx",
+      "pollutant": "PM25",
+      "fc": 89.0,
+      "obs": 111.0
+    },
+    {
+      "date": "2054-01-29",
+      "model": "CAMx",
+      "pollutant": "O3",
+      "fc": 79.0,
+      "obs": 35.0
+    },
+    {
+      "date": "2054-01-29",
+      "model": "CMAQ",
+      "pollutant": "AQI",
+      "fc": 140,
+      "obs": 147.0
+    },
+    {
+      "date": "2054-01-29",
+      "model": "CMAQ",
+      "pollutant": "PM25",
+      "fc": 104.0,
+      "obs": 111.0
+    },
+    {
+      "date": "2054-01-29",
+      "model": "CMAQ",
+      "pollutant": "O3",
+      "fc": 110.0,
+      "obs": 35.0
+    },
+    {
+      "date": "2054-01-29",
+      "model": "NAQPMS",
+      "pollutant": "AQI",
+      "fc": 115,
+      "obs": 147.0
+    },
+    {
+      "date": "2054-01-29",
+      "model": "NAQPMS",
+      "pollutant": "PM25",
+      "fc": 76.0,
+      "obs": 111.0
+    },
+    {
+      "date": "2054-01-29",
+      "model": "NAQPMS",
+      "pollutant": "O3",
+      "fc": 68.0,
+      "obs": 35.0
+    },
+    {
+      "date": "2054-01-29",
+      "model": "WRF-Chem",
+      "pollutant": "AQI",
+      "fc": 129,
+      "obs": 147.0
+    },
+    {
+      "date": "2054-01-29",
+      "model": "WRF-Chem",
+      "pollutant": "PM25",
+      "fc": 91.0,
+      "obs": 111.0
+    },
+    {
+      "date": "2054-01-29",
+      "model": "WRF-Chem",
+      "pollutant": "O3",
+      "fc": 70.0,
+      "obs": 35.0
+    },
+    {
+      "date": "2054-01-30",
+      "model": "动态择优 OEF",
+      "pollutant": "AQI",
+      "fc": 143,
+      "obs": 142.0
+    },
+    {
+      "date": "2054-01-30",
+      "model": "动态择优 OEF",
+      "pollutant": "PM25",
+      "fc": 107.0,
+      "obs": 106.0
+    },
+    {
+      "date": "2054-01-30",
+      "model": "动态择优 OEF",
+      "pollutant": "O3",
+      "fc": 50.0,
+      "obs": 40.0
+    },
+    {
+      "date": "2054-01-30",
+      "model": "神经网络 DNN",
+      "pollutant": "AQI",
+      "fc": 103,
+      "obs": 142.0
+    },
+    {
+      "date": "2054-01-30",
+      "model": "神经网络 DNN",
+      "pollutant": "PM25",
+      "fc": 63.0,
+      "obs": 106.0
+    },
+    {
+      "date": "2054-01-30",
+      "model": "神经网络 DNN",
+      "pollutant": "O3",
+      "fc": 55.0,
+      "obs": 40.0
+    },
+    {
+      "date": "2054-01-30",
+      "model": "MODELA",
+      "pollutant": "AQI",
+      "fc": 78,
+      "obs": 142.0
+    },
+    {
+      "date": "2054-01-30",
+      "model": "MODELA",
+      "pollutant": "PM25",
+      "fc": 49.0,
+      "obs": 106.0
+    },
+    {
+      "date": "2054-01-30",
+      "model": "MODELA",
+      "pollutant": "O3",
+      "fc": 41.0,
+      "obs": 40.0
+    },
+    {
+      "date": "2054-01-30",
+      "model": "CAMx",
+      "pollutant": "AQI",
+      "fc": 144,
+      "obs": 142.0
+    },
+    {
+      "date": "2054-01-30",
+      "model": "CAMx",
+      "pollutant": "PM25",
+      "fc": 108.0,
+      "obs": 106.0
+    },
+    {
+      "date": "2054-01-30",
+      "model": "CAMx",
+      "pollutant": "O3",
+      "fc": 65.0,
+      "obs": 40.0
+    },
+    {
+      "date": "2054-01-30",
+      "model": "CMAQ",
+      "pollutant": "AQI",
+      "fc": 156,
+      "obs": 142.0
+    },
+    {
+      "date": "2054-01-30",
+      "model": "CMAQ",
+      "pollutant": "PM25",
+      "fc": 119.0,
+      "obs": 106.0
+    },
+    {
+      "date": "2054-01-30",
+      "model": "CMAQ",
+      "pollutant": "O3",
+      "fc": 93.0,
+      "obs": 40.0
+    },
+    {
+      "date": "2054-01-30",
+      "model": "NAQPMS",
+      "pollutant": "AQI",
+      "fc": 131,
+      "obs": 142.0
+    },
+    {
+      "date": "2054-01-30",
+      "model": "NAQPMS",
+      "pollutant": "PM25",
+      "fc": 94.0,
+      "obs": 106.0
+    },
+    {
+      "date": "2054-01-30",
+      "model": "NAQPMS",
+      "pollutant": "O3",
+      "fc": 59.0,
+      "obs": 40.0
+    },
+    {
+      "date": "2054-01-30",
+      "model": "WRF-Chem",
+      "pollutant": "AQI",
+      "fc": 150,
+      "obs": 142.0
+    },
+    {
+      "date": "2054-01-30",
+      "model": "WRF-Chem",
+      "pollutant": "PM25",
+      "fc": 114.0,
+      "obs": 106.0
+    },
+    {
+      "date": "2054-01-30",
+      "model": "WRF-Chem",
+      "pollutant": "O3",
+      "fc": 60.0,
+      "obs": 40.0
+    },
+    {
+      "date": "2054-01-31",
+      "model": "动态择优 OEF",
+      "pollutant": "AQI",
+      "fc": 128,
+      "obs": 134.0
+    },
+    {
+      "date": "2054-01-31",
+      "model": "动态择优 OEF",
+      "pollutant": "PM25",
+      "fc": 90.0,
+      "obs": 97.0
+    },
+    {
+      "date": "2054-01-31",
+      "model": "动态择优 OEF",
+      "pollutant": "O3",
+      "fc": 53.0,
+      "obs": 20.0
+    },
+    {
+      "date": "2054-01-31",
+      "model": "神经网络 DNN",
+      "pollutant": "AQI",
+      "fc": 140,
+      "obs": 134.0
+    },
+    {
+      "date": "2054-01-31",
+      "model": "神经网络 DNN",
+      "pollutant": "PM25",
+      "fc": 104.0,
+      "obs": 97.0
+    },
+    {
+      "date": "2054-01-31",
+      "model": "神经网络 DNN",
+      "pollutant": "O3",
+      "fc": 53.0,
+      "obs": 20.0
+    },
+    {
+      "date": "2054-01-31",
+      "model": "MODELA",
+      "pollutant": "AQI",
+      "fc": 145,
+      "obs": 134.0
+    },
+    {
+      "date": "2054-01-31",
+      "model": "MODELA",
+      "pollutant": "PM25",
+      "fc": 109.0,
+      "obs": 97.0
+    },
+    {
+      "date": "2054-01-31",
+      "model": "MODELA",
+      "pollutant": "O3",
+      "fc": 39.0,
+      "obs": 20.0
+    },
+    {
+      "date": "2054-01-31",
+      "model": "CAMx",
+      "pollutant": "AQI",
+      "fc": 134,
+      "obs": 134.0
+    },
+    {
+      "date": "2054-01-31",
+      "model": "CAMx",
+      "pollutant": "PM25",
+      "fc": 97.0,
+      "obs": 97.0
+    },
+    {
+      "date": "2054-01-31",
+      "model": "CAMx",
+      "pollutant": "O3",
+      "fc": 78.0,
+      "obs": 20.0
+    },
+    {
+      "date": "2054-01-31",
+      "model": "CMAQ",
+      "pollutant": "AQI",
+      "fc": 121,
+      "obs": 134.0
+    },
+    {
+      "date": "2054-01-31",
+      "model": "CMAQ",
+      "pollutant": "PM25",
+      "fc": 83.0,
+      "obs": 97.0
+    },
+    {
+      "date": "2054-01-31",
+      "model": "CMAQ",
+      "pollutant": "O3",
+      "fc": 84.0,
+      "obs": 20.0
+    },
+    {
+      "date": "2054-01-31",
+      "model": "NAQPMS",
+      "pollutant": "AQI",
+      "fc": 126,
+      "obs": 134.0
+    },
+    {
+      "date": "2054-01-31",
+      "model": "NAQPMS",
+      "pollutant": "PM25",
+      "fc": 88.0,
+      "obs": 97.0
+    },
+    {
+      "date": "2054-01-31",
+      "model": "NAQPMS",
+      "pollutant": "O3",
+      "fc": 51.0,
+      "obs": 20.0
+    },
+    {
+      "date": "2054-01-31",
+      "model": "WRF-Chem",
+      "pollutant": "AQI",
+      "fc": 130,
+      "obs": 134.0
+    },
+    {
+      "date": "2054-01-31",
+      "model": "WRF-Chem",
+      "pollutant": "PM25",
+      "fc": 93.0,
+      "obs": 97.0
+    },
+    {
+      "date": "2054-01-31",
+      "model": "WRF-Chem",
+      "pollutant": "O3",
+      "fc": 73.0,
+      "obs": 20.0
+    }
+  ],
+  "metrics": {
+    "AQI": {
+      "动态择优 OEF": {
+        "N": 15,
+        "insufficient": false,
+        "nmb": -1.680244399185336,
+        "rmse": 29.98110516086201,
+        "r": 0.7614000358243663,
+        "hit": 60.0,
+        "polluted": 12,
+        "bias": null
+      },
+      "神经网络 DNN": {
+        "N": 15,
+        "insufficient": false,
+        "nmb": 2.240325865580448,
+        "rmse": 21.385353243127252,
+        "r": 0.8790847248196311,
+        "hit": 73.33333333333333,
+        "polluted": 12,
+        "bias": null
+      },
+      "MODELA": {
+        "N": 15,
+        "insufficient": false,
+        "nmb": 0.3564154786150713,
+        "rmse": 25.818597947990902,
+        "r": 0.826392321131297,
+        "hit": 80.0,
+        "polluted": 12,
+        "bias": null
+      },
+      "CAMx": {
+        "N": 15,
+        "insufficient": false,
+        "nmb": -9.979633401221996,
+        "rmse": 31.841273006377534,
+        "r": 0.806922399836951,
+        "hit": 53.333333333333336,
+        "polluted": 12,
+        "bias": null
+      },
+      "CMAQ": {
+        "N": 15,
+        "insufficient": false,
+        "nmb": -6.873727087576375,
+        "rmse": 26.913441499245938,
+        "r": 0.842810917868955,
+        "hit": 46.666666666666664,
+        "polluted": 12,
+        "bias": null
+      },
+      "NAQPMS": {
+        "N": 15,
+        "insufficient": false,
+        "nmb": -6.670061099796334,
+        "rmse": 32.45612422948865,
+        "r": 0.7246254178389768,
+        "hit": 53.333333333333336,
+        "polluted": 12,
+        "bias": null
+      },
+      "WRF-Chem": {
+        "N": 15,
+        "insufficient": false,
+        "nmb": -6.619144602851324,
+        "rmse": 28.47923219938815,
+        "r": 0.839254666460095,
+        "hit": 60.0,
+        "polluted": 12,
+        "bias": null
+      }
+    },
+    "PM25": {
+      "动态择优 OEF": {
+        "N": 15,
+        "insufficient": false,
+        "nmb": -3.821656050955414,
+        "rmse": 25.269217109624375,
+        "r": 0.7613339015211735,
+        "hit": null,
+        "polluted": null,
+        "bias": "无明显系统偏差"
+      },
+      "神经网络 DNN": {
+        "N": 15,
+        "insufficient": false,
+        "nmb": 1.0615711252653928,
+        "rmse": 16.92926460304759,
+        "r": 0.8845675561940938,
+        "hit": null,
+        "polluted": null,
+        "bias": "无明显系统偏差"
+      },
+      "MODELA": {
+        "N": 15,
+        "insufficient": false,
+        "nmb": -1.8400566171266808,
+        "rmse": 20.931634750619295,
+        "r": 0.8512949253626251,
+        "hit": null,
+        "polluted": null,
+        "bias": "无明显系统偏差"
+      },
+      "CAMx": {
+        "N": 15,
+        "insufficient": false,
+        "nmb": -13.305024769992922,
+        "rmse": 26.760667654849968,
+        "r": 0.7897042588874006,
+        "hit": null,
+        "polluted": null,
+        "bias": "无明显系统偏差"
+      },
+      "CMAQ": {
+        "N": 15,
+        "insufficient": false,
+        "nmb": -7.926397735314933,
+        "rmse": 22.58317958127243,
+        "r": 0.8148432741097683,
+        "hit": null,
+        "polluted": null,
+        "bias": "无明显系统偏差"
+      },
+      "NAQPMS": {
+        "N": 15,
+        "insufficient": false,
+        "nmb": -9.978768577494693,
+        "rmse": 26.819147388883685,
+        "r": 0.7202220968812857,
+        "hit": null,
+        "polluted": null,
+        "bias": "无明显系统偏差"
+      },
+      "WRF-Chem": {
+        "N": 15,
+        "insufficient": false,
+        "nmb": -8.35102618542109,
+        "rmse": 23.2379000772445,
+        "r": 0.8139106684112059,
+        "hit": null,
+        "polluted": null,
+        "bias": "无明显系统偏差"
+      }
+    },
+    "O3": {
+      "动态择优 OEF": {
+        "N": 15,
+        "insufficient": false,
+        "nmb": 2.4556616643929057,
+        "rmse": 21.704070278790258,
+        "r": -0.45898470870639657,
+        "hit": null,
+        "polluted": null,
+        "bias": null
+      },
+      "神经网络 DNN": {
+        "N": 15,
+        "insufficient": false,
+        "nmb": 3.2742155525238745,
+        "rmse": 19.158983967493334,
+        "r": -0.012211838933750446,
+        "hit": null,
+        "polluted": null,
+        "bias": null
+      },
+      "MODELA": {
+        "N": 15,
+        "insufficient": false,
+        "nmb": -16.780354706684857,
+        "rmse": 17.897858344878397,
+        "r": 0.36694367633305297,
+        "hit": null,
+        "polluted": null,
+        "bias": null
+      },
+      "CAMx": {
+        "N": 15,
+        "insufficient": false,
+        "nmb": 45.70259208731242,
+        "rmse": 30.32160945596391,
+        "r": -0.19351312264204337,
+        "hit": null,
+        "polluted": null,
+        "bias": null
+      },
+      "CMAQ": {
+        "N": 15,
+        "insufficient": false,
+        "nmb": 65.21145975443383,
+        "rmse": 42.731721238442994,
+        "r": -0.3963749493055387,
+        "hit": null,
+        "polluted": null,
+        "bias": null
+      },
+      "NAQPMS": {
+        "N": 15,
+        "insufficient": false,
+        "nmb": 9.276944065484312,
+        "rmse": 21.611725212640167,
+        "r": -0.08778797922378122,
+        "hit": null,
+        "polluted": null,
+        "bias": null
+      },
+      "WRF-Chem": {
+        "N": 15,
+        "insufficient": false,
+        "nmb": 29.331514324693043,
+        "rmse": 27.624868023817477,
+        "r": -0.3567996707106904,
+        "hit": null,
+        "polluted": null,
+        "bias": null
+      }
+    }
+  },
+  "reference": {
+    "AQI": [
+      "MODELA"
+    ],
+    "PM25": [
+      "神经网络 DNN"
+    ],
+    "O3": [
+      "MODELA"
+    ]
+  },
+  "no_polluted": []
+}

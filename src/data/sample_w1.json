@@ -1,0 +1,459 @@
+[
+  {
+    "days": [
+      {
+        "date": "2054-01-26",
+        "issue_date": "2054-01-25",
+        "target_date": "2054-01-26",
+        "model_issue": "2054-01-24",
+        "interval": 2,
+        "lead_h": 24,
+        "fc_lo": 155,
+        "fc_hi": 205,
+        "fc_level": "中-重",
+        "fc_primary": "PM2.5,PM10",
+        "obs_aqi": 142,
+        "obs_level": "轻",
+        "obs_primary": "PM2.5",
+        "model_med": 138.0,
+        "judgement": "偏高",
+        "range_error": -13.0,
+        "range_hit": false,
+        "primary_hit": true,
+        "cross_level": true,
+        "reasons": [
+          "待查"
+        ],
+        "model_bias": 4.0
+      },
+      {
+        "date": "2054-01-27",
+        "issue_date": "2054-01-26",
+        "target_date": "2054-01-27",
+        "model_issue": "2054-01-25",
+        "interval": 2,
+        "lead_h": 24,
+        "fc_lo": 165,
+        "fc_hi": 215,
+        "fc_level": "中-重",
+        "fc_primary": "PM2.5,PM10",
+        "obs_aqi": 160,
+        "obs_level": "中",
+        "obs_primary": "PM10",
+        "model_med": 169.0,
+        "judgement": "正确",
+        "range_error": -5.0,
+        "range_hit": false,
+        "primary_hit": true,
+        "cross_level": true,
+        "reasons": [
+          "待查"
+        ],
+        "model_bias": -9.0
+      },
+      {
+        "date": "2054-01-28",
+        "issue_date": "2054-01-27",
+        "target_date": "2054-01-28",
+        "model_issue": "2054-01-26",
+        "interval": 2,
+        "lead_h": 24,
+        "fc_lo": 170,
+        "fc_hi": 220,
+        "fc_level": "中-重",
+        "fc_primary": "PM2.5",
+        "obs_aqi": 166,
+        "obs_level": "中",
+        "obs_primary": "PM10,PM2.5",
+        "model_med": 155.0,
+        "judgement": "正确",
+        "range_error": -4.0,
+        "range_hit": false,
+        "primary_hit": false,
+        "cross_level": true,
+        "reasons": [
+          "待查"
+        ],
+        "model_bias": 11.0
+      },
+      {
+        "date": "2054-01-29",
+        "issue_date": "2054-01-28",
+        "target_date": "2054-01-29",
+        "model_issue": "2054-01-27",
+        "interval": 2,
+        "lead_h": 24,
+        "fc_lo": 110,
+        "fc_hi": 140,
+        "fc_level": "轻",
+        "fc_primary": "PM2.5",
+        "obs_aqi": 147,
+        "obs_level": "轻",
+        "obs_primary": "PM2.5",
+        "model_med": 143.0,
+        "judgement": "正确",
+        "range_error": 7.0,
+        "range_hit": false,
+        "primary_hit": true,
+        "cross_level": false,
+        "reasons": [
+          "待查"
+        ],
+        "model_bias": 4.0
+      },
+      {
+        "date": "2054-01-30",
+        "issue_date": "2054-01-29",
+        "target_date": "2054-01-30",
+        "model_issue": "2054-01-28",
+        "interval": 2,
+        "lead_h": 24,
+        "fc_lo": 75,
+        "fc_hi": 105,
+        "fc_level": "良-轻",
+        "fc_primary": "PM2.5,PM10",
+        "obs_aqi": 142,
+        "obs_level": "轻",
+        "obs_primary": "PM2.5",
+        "model_med": 155.0,
+        "judgement": "正确",
+        "range_error": 37.0,
+        "range_hit": false,
+        "primary_hit": true,
+        "cross_level": true,
+        "reasons": [
+          "待查"
+        ],
+        "model_bias": -13.0
+      },
+      {
+        "date": "2054-01-31",
+        "issue_date": "2054-01-30",
+        "target_date": "2054-01-31",
+        "model_issue": "2054-01-29",
+        "interval": 2,
+        "lead_h": 24,
+        "fc_lo": 130,
+        "fc_hi": 160,
+        "fc_level": "轻-中",
+        "fc_primary": "PM2.5,PM10",
+        "obs_aqi": 134,
+        "obs_level": "轻",
+        "obs_primary": "PM2.5",
+        "model_med": 127.0,
+        "judgement": "正确",
+        "range_error": 0.0,
+        "range_hit": true,
+        "primary_hit": true,
+        "cross_level": true,
+        "reasons": [],
+        "model_bias": 7.0
+      },
+      {
+        "date": "2054-02-01",
+        "issue_date": "2054-01-31",
+        "target_date": "2054-02-01",
+        "model_issue": "2054-01-30",
+        "interval": 2,
+        "lead_h": 24,
+        "fc_lo": 110,
+        "fc_hi": 140,
+        "fc_level": "轻",
+        "fc_primary": "PM2.5,PM10",
+        "obs_aqi": 134,
+        "obs_level": "轻",
+        "obs_primary": "PM2.5",
+        "model_med": 148.0,
+        "judgement": "正确",
+        "range_error": 0.0,
+        "range_hit": true,
+        "primary_hit": true,
+        "cross_level": false,
+        "reasons": [],
+        "model_bias": -14.0
+      }
+    ],
+    "counts": {
+      "偏高": 1,
+      "正确": 6
+    },
+    "primary_correct": 6,
+    "primary_n": 7,
+    "worst": {
+      "date": "2054-01-30",
+      "issue_date": "2054-01-29",
+      "target_date": "2054-01-30",
+      "model_issue": "2054-01-28",
+      "interval": 2,
+      "lead_h": 24,
+      "fc_lo": 75,
+      "fc_hi": 105,
+      "fc_level": "良-轻",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 142,
+      "obs_level": "轻",
+      "obs_primary": "PM2.5",
+      "model_med": 155.0,
+      "judgement": "正确",
+      "range_error": 37.0,
+      "range_hit": false,
+      "primary_hit": true,
+      "cross_level": true,
+      "reasons": [
+        "待查"
+      ],
+      "model_bias": -13.0
+    },
+    "diagnosis": {
+      "气象预报偏差": {
+        "judgement": "无法判断",
+        "evidence": "缺少支持归因的同期气象预报与实况对照"
+      },
+      "排放异常": {
+        "judgement": "无法判断",
+        "evidence": "缺少当日排放活动及管控执行记录"
+      },
+      "区域传输": {
+        "judgement": "无法判断",
+        "evidence": "缺少支持归因的上风向浓度与风场对照"
+      },
+      "模式系统性偏差": {
+        "judgement": "无法判断",
+        "evidence": "判别系统偏差需要连续多日的同模式评估"
+      },
+      "人工订正偏差": {
+        "judgement": "是",
+        "evidence": {
+          "model_bias": -13.0,
+          "forecast_midpoint_bias": 52.0
+        }
+      }
+    }
+  },
+  {
+    "days": [
+      {
+        "date": "2054-11-14",
+        "issue_date": "2054-11-13",
+        "target_date": "2054-11-14",
+        "model_issue": "2054-11-12",
+        "interval": 2,
+        "lead_h": 24,
+        "fc_lo": 185,
+        "fc_hi": 235,
+        "fc_level": "中-重",
+        "fc_primary": "PM2.5",
+        "obs_aqi": 170,
+        "obs_level": "中",
+        "obs_primary": "PM2.5",
+        "model_med": null,
+        "judgement": "正确",
+        "range_error": -15.0,
+        "range_hit": false,
+        "primary_hit": true,
+        "cross_level": true,
+        "reasons": [
+          "待查"
+        ],
+        "model_bias": null
+      },
+      {
+        "date": "2054-11-15",
+        "issue_date": "2054-11-14",
+        "target_date": "2054-11-15",
+        "model_issue": "2054-11-13",
+        "interval": 2,
+        "lead_h": 24,
+        "fc_lo": 125,
+        "fc_hi": 155,
+        "fc_level": "轻-中",
+        "fc_primary": "PM2.5",
+        "obs_aqi": 150,
+        "obs_level": "轻",
+        "obs_primary": "PM2.5",
+        "model_med": null,
+        "judgement": "正确",
+        "range_error": 0.0,
+        "range_hit": true,
+        "primary_hit": true,
+        "cross_level": true,
+        "reasons": [],
+        "model_bias": null
+      },
+      {
+        "date": "2054-11-16",
+        "issue_date": "2054-11-15",
+        "target_date": "2054-11-16",
+        "model_issue": "2054-11-14",
+        "interval": 2,
+        "lead_h": 24,
+        "fc_lo": 65,
+        "fc_hi": 95,
+        "fc_level": "良",
+        "fc_primary": "PM2.5,PM10",
+        "obs_aqi": 38,
+        "obs_level": "优",
+        "obs_primary": "-",
+        "model_med": null,
+        "judgement": "偏高",
+        "range_error": -27.0,
+        "range_hit": false,
+        "primary_hit": null,
+        "cross_level": false,
+        "reasons": [
+          "待查"
+        ],
+        "model_bias": null
+      },
+      {
+        "date": "2054-11-17",
+        "issue_date": "2054-11-16",
+        "target_date": "2054-11-17",
+        "model_issue": "2054-11-15",
+        "interval": 2,
+        "lead_h": 24,
+        "fc_lo": 45,
+        "fc_hi": 75,
+        "fc_level": "优-良",
+        "fc_primary": "PM2.5,PM10",
+        "obs_aqi": 30,
+        "obs_level": "优",
+        "obs_primary": "-",
+        "model_med": 96.0,
+        "judgement": "正确",
+        "range_error": -15.0,
+        "range_hit": false,
+        "primary_hit": null,
+        "cross_level": true,
+        "reasons": [
+          "待查"
+        ],
+        "model_bias": -66.0
+      },
+      {
+        "date": "2054-11-18",
+        "issue_date": "2054-11-17",
+        "target_date": "2054-11-18",
+        "model_issue": "2054-11-16",
+        "interval": 2,
+        "lead_h": 24,
+        "fc_lo": 40,
+        "fc_hi": 70,
+        "fc_level": "优-良",
+        "fc_primary": "PM2.5,PM10",
+        "obs_aqi": 70,
+        "obs_level": "良",
+        "obs_primary": "PM10",
+        "model_med": 39.0,
+        "judgement": "正确",
+        "range_error": 0.0,
+        "range_hit": true,
+        "primary_hit": true,
+        "cross_level": true,
+        "reasons": [],
+        "model_bias": 31.0
+      },
+      {
+        "date": "2054-11-19",
+        "issue_date": "2054-11-18",
+        "target_date": "2054-11-19",
+        "model_issue": "2054-11-17",
+        "interval": 2,
+        "lead_h": 24,
+        "fc_lo": 40,
+        "fc_hi": 70,
+        "fc_level": "优-良",
+        "fc_primary": "PM2.5,PM10",
+        "obs_aqi": 57,
+        "obs_level": "良",
+        "obs_primary": "PM10",
+        "model_med": 60.0,
+        "judgement": "正确",
+        "range_error": 0.0,
+        "range_hit": true,
+        "primary_hit": true,
+        "cross_level": true,
+        "reasons": [],
+        "model_bias": -3.0
+      },
+      {
+        "date": "2054-11-20",
+        "issue_date": "2054-11-19",
+        "target_date": "2054-11-20",
+        "model_issue": "2054-11-18",
+        "interval": 2,
+        "lead_h": 24,
+        "fc_lo": 65,
+        "fc_hi": 95,
+        "fc_level": "良",
+        "fc_primary": "PM2.5",
+        "obs_aqi": 55,
+        "obs_level": "良",
+        "obs_primary": "NO2",
+        "model_med": 78.0,
+        "judgement": "正确",
+        "range_error": -10.0,
+        "range_hit": false,
+        "primary_hit": false,
+        "cross_level": false,
+        "reasons": [
+          "待查"
+        ],
+        "model_bias": -23.0
+      }
+    ],
+    "counts": {
+      "正确": 6,
+      "偏高": 1
+    },
+    "primary_correct": 4,
+    "primary_n": 5,
+    "worst": {
+      "date": "2054-11-16",
+      "issue_date": "2054-11-15",
+      "target_date": "2054-11-16",
+      "model_issue": "2054-11-14",
+      "interval": 2,
+      "lead_h": 24,
+      "fc_lo": 65,
+      "fc_hi": 95,
+      "fc_level": "良",
+      "fc_primary": "PM2.5,PM10",
+      "obs_aqi": 38,
+      "obs_level": "优",
+      "obs_primary": "-",
+      "model_med": null,
+      "judgement": "偏高",
+      "range_error": -27.0,
+      "range_hit": false,
+      "primary_hit": null,
+      "cross_level": false,
+      "reasons": [
+        "待查"
+      ],
+      "model_bias": null
+    },
+    "diagnosis": {
+      "气象预报偏差": {
+        "judgement": "无法判断",
+        "evidence": "缺少支持归因的同期气象预报与实况对照"
+      },
+      "排放异常": {
+        "judgement": "无法判断",
+        "evidence": "缺少当日排放活动及管控执行记录"
+      },
+      "区域传输": {
+        "judgement": "无法判断",
+        "evidence": "缺少支持归因的上风向浓度与风场对照"
+      },
+      "模式系统性偏差": {
+        "judgement": "无法判断",
+        "evidence": "判别系统偏差需要连续多日的同模式评估"
+      },
+      "人工订正偏差": {
+        "judgement": "无法判断",
+        "evidence": "缺少可配对的模式中位数、人工范围或实况"
+      }
+    }
+  }
+]

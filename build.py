@@ -58,12 +58,12 @@ def steps_for(cid, c, role):
     s3 = "".join(figs) + "<h3>画法与判定规范</h3><div class='rules'>%s</div><h3>常见错误</h3>%s" % ("".join("<div class='rule'><b>%s</b>%s</div>" % r for r in c["rules"]), ul(c["mistakes"]))
     pid = "prompt-%s-%s" % (cid, role)
     s4 = "<pre id='%s'>%s</pre><div class='bar'><button class='copy' type='button' data-for='%s'>复制提示词</button><span class='note'>提示词不依赖任何特定模型，判定条件已写在里面。</span></div><h3>AI 应当给出的结果</h3><div class='say'>%s</div><h3>必须人工复核的事项</h3>%s" % (
-        pid, E(c["prompt"]), pid, c["expect"], ul(c["checks"], "check"))
+        pid, E(c["prompt"]), pid, c["expect"], ul(c["checks"], "check tick") + "<p class='note'>逐条核对后点一下打勾，勾选状态只保存在本机浏览器。</p>")
     # 领导常见追问：相邻的 details 组成问答列表，可以同时展开几条对照着看
     qid = "qa-%s-%s" % (cid, role)
     qa = "".join("<details><summary><span class='qn'>%02d</span><span class='qq'>%s</span></summary><div class='qa-a'><p>%s</p><p class='qa-b'><span>依据</span>%s</p></div></details>" % (
         i + 1, q, a, basis) for i, (q, a, basis) in enumerate(c["qa"]))
-    s5 = c.get("s5_before", "") + ("<h3>汇报范例</h3><div class='say'><span class='lab'>%s · 示例文字，非实际预报</span>%s</div>%s"
+    s5 = c.get("s5_before", "") + ("<h3>汇报范例</h3><div class='say'><span class='lab'>%s · 示例文字，非实际预报</span>%s</div><div class='bar'><button type='button' class='copysay'>复制汇报范例</button><span class='note'>复制后把数字和日期换成当班的预报</span></div>%s"
         "<h3 id='%s'>领导常见追问</h3><div class='faq' role='group' aria-labelledby='%s'>%s</div>") % (
         ROLE_NAME[role], c["say"], c.get("s5_after", ""), qid, qid, qa)
     return [s1, s2, s3, s4, s5]

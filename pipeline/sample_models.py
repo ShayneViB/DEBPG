@@ -97,6 +97,11 @@ def january(package):
     w4 = c.w4(models, cities, previous={r["date"]: r["median"] for r in previous["days"]})
     w4["matrix"] = {n: dict(days=r["days"], station=models[n]["station"]) for n, r in w4["matrix"].items()}
     w4.update(cities=cities, obs_date="20540121")
+    # 起报前 7 天实况（会商时已知）与预报期实况（事后揭晓，仅用于“先判断再揭晓”练习）
+    daily = {r["monitordate"][:10].replace("-", ""): dict(aqi=valid(r, "aqi"), prim=r["primary_pollutant"])
+             for r in csv_rows(package, "obs_day.csv") if r["citycode"] == "C001"}
+    w4["obs_before"] = [dict(date=d, **daily[d]) for d in sorted(daily) if "20540115" <= d <= "20540122"]
+    w4["obs_after"] = [dict(date=r["date"], **daily[r["date"]]) for r in w4["days"] if r["date"] in daily]
     manual = {r["datadate"][:10].replace("-", ""): r["aqi_min_level"]+"-"+r["aqi_max_level"]
               for r in csv_rows(package, "manual.csv")
               if r["code"] == "C001" and r["correct_date"].startswith("2054-01-22")

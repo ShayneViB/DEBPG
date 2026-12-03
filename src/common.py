@@ -34,8 +34,9 @@ SRC_FW = "中国环境监测总站《污染形势回顾交流》（区域业务�
 
 def fig(title, use, who, body, note="", out=False, demo=False, sample=False):
     w = "<span class='who%s'>%s</span>" % (" out" if out else "", who) if who else ""
-    return "<figure><div class='fh'><b>%s</b><span class='use'>%s</span>%s%s</div><div class='fb'>%s%s</div></figure>" % (
-        title, use, DEMO if demo else (SAMPLE if sample else ""), w, body, "<div class='note'>%s</div>" % note if note else "")
+    tool = "<div class='figtool'><button type='button' class='copyfig'>复制图表内容</button><span class='note'>表格可直接粘到 Word、PPT，颜色保留</span></div>" if out else ""
+    return "<figure><div class='fh'><b>%s</b><span class='use'>%s</span>%s%s</div><div class='fb'>%s%s%s</div></figure>" % (
+        title, use, DEMO if demo else (SAMPLE if sample else ""), w, body, "<div class='note'>%s</div>" % note if note else "", tool)
 
 def gtable(head, rows):
     return "<div class='scroll'><table class='g'><tr>%s</tr>%s</table></div>" % ("".join("<th>%s</th>" % h for h in head), "".join(rows))

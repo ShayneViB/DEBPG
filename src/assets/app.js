@@ -267,3 +267,55 @@ if (saved) setRole(saved);
 const startRoute = (location.hash || '#home').slice(1).split('/')[0];
 if (!saved && !/^#(city|prov)/.test(location.hash) && startRoute !== 'home' && startRoute !== '') { chooser.hidden = false; }
 go();
+
+// ---------- 图表与练习交互（零依赖） ----------
+function flash(btn, text) { const t = btn.dataset.label || btn.textContent; btn.dataset.label = t; btn.textContent = text; setTimeout(() => { btn.textContent = t; }, 1600); }
+function copyRich(html, text, btn) {
+  const done = () => flash(btn, '已复制'), fail = () => flash(btn, '复制失败，请手动选中');
+  if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+    navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([text], { type: 'text/plain' }) })]).then(done, () => navigator.clipboard.writeText(text).then(done, fail));
+  } else if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, fail); else fail();
+}
+function tableText(t) { return [...t.rows].map(r => [...r.cells].map(c => c.innerText.replace(/\s+/g, ' ').trim()).join('\t')).join('\n'); }
+document.addEventListener('click', e => {
+  const t = e.target;
+  const lg = t.closest('.legend .lg');
+  if (lg) {
+    const on = lg.getAttribute('aria-pressed') !== 'true';
+    lg.setAttribute('aria-pressed', on);
+    lg.closest('.chart').querySelectorAll('svg .' + lg.dataset.s).forEach(el => el.classList.toggle('off', !on));
+    return;
+  }
+  const op = t.closest('.quiz .opt');
+  if (op) {
+    const q = op.closest('.quiz'), fb = q.querySelector('.qfb');
+    q.querySelectorAll('.opt').forEach(b => { b.classList.remove('picked'); b.classList.toggle('right', b.dataset.ok === '1'); });
+    op.classList.add('picked');
+    fb.querySelector('.verdict').textContent = (op.dataset.ok === '1' ? '答对了。' : '再想想：') + op.dataset.fb;
+    fb.hidden = false;
+    const fig = q.closest('figure'); if (fig) fig.classList.add('revealed');
+    return;
+  }
+  const cf = t.closest('button.copyfig');
+  if (cf) {
+    const fb = cf.closest('.fb'), tb = fb.querySelector('table');
+    if (tb) copyRich(tb.outerHTML, tableText(tb), cf); else copyRich(fb.innerHTML, fb.innerText, cf);
+    return;
+  }
+  const cs = t.closest('button.copysay');
+  if (cs) {
+    const say = cs.parentElement.previousElementSibling.cloneNode(true);
+    const lab = say.querySelector('.lab'); if (lab) lab.remove();
+    copyRich(say.innerHTML, say.innerText.trim(), cs);
+    return;
+  }
+  const li = t.closest('ul.tick > li');
+  if (li) {
+    li.classList.toggle('done');
+    const art = li.closest('article'), ul = li.parentElement, key = 'ticks:' + art.dataset.route + ':' + [...art.querySelectorAll('ul.tick')].indexOf(ul);
+    store.set(key, [...ul.children].map(x => x.classList.contains('done') ? 1 : 0));
+  }
+});
+document.querySelectorAll('article').forEach(art => art.querySelectorAll('ul.tick').forEach((ul, k) => {
+  const v = store.get('ticks:' + art.dataset.route + ':' + k, []); [...ul.children].forEach((li, i) => li.classList.toggle('done', !!v[i]));
+}));

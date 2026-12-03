@@ -47,13 +47,22 @@ def matrix():
     return gtable(["模式", *map(daylab, DAYS)], rows)
 
 
+OBS_B = RESULT["obs_before"]
+OBS_A = {r["date"]: r for r in RESULT["obs_after"]}
+
+
 def spread_chart():
-    """多模式 AQI 分歧图：色带为最低到最高，粗线为中位数，细线为各模式。纵轴随数据最大值按 50 取整。"""
-    W, H, L, R, T, B = 880, 300, 46, 124, 28, 48
-    last = len(DAYS) - 1
-    ymax = max(100, 50 * math.ceil(max(r["max"] for r in ST) / 50))
-    x = lambda i: L + (W - L - R) * i / last
+    """多模式预报曲线与实况：左段为起报前 8 天实况柱，右段为未来十天各模式细线、中位数粗线和最低到最高色带。
+    预报期实况柱默认隐藏，读者在下方练习作答后揭晓（class reveal）。模式线可点图例显隐（class s-序号）。"""
+    W, H, L, R, T, B = 880, 320, 46, 110, 28, 48
+    xs = [r["date"] for r in OBS_B] + DAYS
+    n = len(xs) - 1
+    top = max([r["max"] for r in ST] + [r["aqi"] for r in OBS_B] + [r["aqi"] for r in OBS_A.values()])
+    ymax = max(100, 50 * math.ceil(top / 50))
+    x = lambda i: L + (W - L - R) * i / n
     y = lambda v: T + (H - T - B) * (1 - v / ymax)
+    k0 = len(OBS_B)
+    step = (W - L - R) / n
     s = ""
     lo = 0
     for l in LV:
@@ -64,21 +73,64 @@ def spread_chart():
     for v in range(0, ymax + 1, 50):
         s += "<line x1='%d' x2='%d' y1='%.1f' y2='%.1f' stroke='var(--line2)'/><text x='%d' y='%.1f' text-anchor='end'>%d</text>" % (L, W - R, y(v), y(v), L - 8, y(v) + 4, v)
     s += "<text x='%.1f' y='%d' text-anchor='middle'>日期（%s 年）</text><text x='%d' y='12' text-anchor='end'>AQI</text>" % ((L + W - R) / 2, H - 6, DAYS[0][:4], L - 8)
-    for i, d in enumerate(DAYS):
+    for i, d in enumerate(xs):
         s += "<text x='%.1f' y='%d' text-anchor='middle'>%s</text>" % (x(i), H - B + 17, daylab(d))
-    band = [(x(i), y(r["max"])) for i, r in enumerate(ST)] + [(x(i), y(r["min"])) for i, r in reversed(list(enumerate(ST)))]
+    xi = x(k0 - 0.5)
+    s += "<line x1='%.1f' x2='%.1f' y1='%d' y2='%d' stroke='var(--ink)' stroke-dasharray='4 3'/><text x='%.1f' y='%d' text-anchor='end'>← 已知实况</text><text x='%.1f' y='%d'>模式预报 →</text>" % (xi, xi, T, H - B, xi - 6, T + 12, xi + 6, T + 12)
+    bw = step * 0.5
+    def bar(i, r, cls):
+        a = r["aqi"]
+        l = lv(a)
+        return "<rect class='%s' x='%.1f' y='%.1f' width='%.1f' height='%.1f' fill='%s' stroke='var(--ink)' stroke-width='.5'><title>%s 实况 AQI %d（%s）</title></rect>" % (
+            cls, x(i) - bw / 2, y(a), bw, y(0) - y(a), l[3], daylab(r["date"]), a, l[1])
+    s += "".join(bar(i, r, "obs") for i, r in enumerate(OBS_B) if r["aqi"] is not None)
+    s += "".join(bar(k0 + i, OBS_A[d], "obs reveal after") for i, d in enumerate(DAYS) if d in OBS_A and OBS_A[d]["aqi"] is not None)
+    s += "<text class='reveal' x='%.1f' y='%d' style='font-weight:700'>柱：事后实况</text>" % (xi + 6, T + 28)
+    band = [(x(k0 + i), y(r["max"])) for i, r in enumerate(ST)] + [(x(k0 + i), y(r["min"])) for i, r in reversed(list(enumerate(ST)))]
     s += "<polygon points='%s' fill='var(--accent)' opacity='.15'/>" % " ".join("%.1f,%.1f" % p for p in band)
-    for n in VN:
-        s += "<polyline fill='none' stroke='var(--ink3)' stroke-width='1' points='%s'/>" % " ".join("%.1f,%.1f" % (x(i), y(r["aqi"])) for i, r in enumerate(DAILY[n]["days"]))
-    s += "<polyline fill='none' stroke='var(--accent)' stroke-width='2.5' stroke-linejoin='round' points='%s'/>" % " ".join("%.1f,%.1f" % (x(i), y(r["median"])) for i, r in enumerate(ST))
-    s += "".join("<circle cx='%.1f' cy='%.1f' r='3.5' fill='var(--accent)' stroke='var(--surface)' stroke-width='2'/>" % (x(i), y(r["median"])) for i, r in enumerate(ST))
-    s += "<text x='%.1f' y='%.1f' style='fill:var(--accent);font-weight:700'>中位数 %d</text>" % (x(last) + 10, y(ST[last]["median"]) + 4, ST[last]["median"])
-    # 每天一个透明热区，悬停显示各模式数值
-    step = (W - L - R) / last
+    for m, name in enumerate(VN):
+        s += "<polyline class='s-%d' fill='none' stroke='var(--ink3)' stroke-width='1.2' points='%s'><title>%s</title></polyline>" % (
+            m, " ".join("%.1f,%.1f" % (x(k0 + i), y(r["aqi"])) for i, r in enumerate(DAILY[name]["days"])), name)
+    s += "<polyline fill='none' stroke='var(--accent)' stroke-width='2.5' stroke-linejoin='round' points='%s'/>" % " ".join("%.1f,%.1f" % (x(k0 + i), y(r["median"])) for i, r in enumerate(ST))
+    s += "".join("<circle cx='%.1f' cy='%.1f' r='3.5' fill='var(--accent)' stroke='var(--surface)' stroke-width='2'/>" % (x(k0 + i), y(r["median"])) for i, r in enumerate(ST))
+    s += "<text x='%.1f' y='%.1f' style='fill:var(--accent);font-weight:700'>中位数 %d</text>" % (x(n) + 10, y(ST[-1]["median"]) + 4, ST[-1]["median"])
     for i, r in enumerate(ST):
-        tip = "%s　中位数 %d，范围 %d–%d\n%s" % (daylab(r["date"]), r["median"], r["min"], r["max"], "\n".join("%s：%d" % (n, DAILY[n]["days"][i]["aqi"]) for n in VN))
-        s += "<rect class='hit' x='%.1f' y='%d' width='%.1f' height='%d'><title>%s</title></rect>" % (x(i) - step / 2, T, step, H - T - B, tip)
-    return "<svg viewBox='0 0 %d %d' width='100%%' role='img' aria-label='多模式逐日 AQI 范围与中位数'>%s</svg>" % (W, H, s)
+        tip = "%s　中位数 %d，范围 %d–%d\n%s" % (daylab(r["date"]), r["median"], r["min"], r["max"], "\n".join("%s：%d" % (m, DAILY[m]["days"][i]["aqi"]) for m in VN))
+        s += "<rect class='hit' x='%.1f' y='%d' width='%.1f' height='%d'><title>%s</title></rect>" % (x(k0 + i) - step / 2, T, step, H - T - B, tip)
+    legend = "".join("<button type='button' class='lg' data-s='s-%d' aria-pressed='true'>%s</button>" % (m, name) for m, name in enumerate(VN))
+    return ("<div class='chart' data-chart='w4'><div class='legend' role='group' aria-label='点模式名显示或隐藏它的预报线'>%s</div>"
+            "<div class='cscroll'><svg viewBox='0 0 %d %d' width='100%%' role='img' aria-label='起报前实况与多模式逐日 AQI 预报'>%s</svg></div></div>") % (legend, W, H, s)
+
+
+def quiz():
+    """先判断再揭晓：按卡片“宁防漏报”原则，选结论写法后揭晓预报期实况。数据全部来自 RESULT，不手写数值。"""
+    six = ST[:6]
+    over_med = sum(OBS_A[r["date"]]["aqi"] > r["median"] for r in six)
+    in_range = sum(r["lo"] <= OBS_A[r["date"]]["aqi"] <= r["hi"] for r in ST)
+    over_max = [daylab(r["date"]) for r in ST if OBS_A[r["date"]]["aqi"] > r["max"]]
+    mid = [r for r in six if lv(OBS_A[r["date"]]["aqi"])[2] == "中" and r["level"] != "中"]
+    peak = max(ST[:6], key=lambda r: r["max"])
+    tail_low = sum(OBS_A[r["date"]]["aqi"] < r["median"] for r in ST[6:])
+    fact = ("前 6 天实况有 %d 天高于模式中位数；10 天里实况落在“中位数上下各 10”范围内的只有 %d 天；%s"
+            "另外 %s 实况达到中度污染，而按中位数写的结论是轻度。后 4 天有 %d 天实况低于中位数。") % (
+        over_med, in_range, ("超过所有模式最高值的有 %s；" % "、".join(over_max)) if over_max else "",
+        "、".join(daylab(r["date"]) for r in mid) or "无", tail_low)
+    opts = [
+        ("a", "只按中位数写范围，例如 1/24 写“AQI 112–132，轻度污染”", False,
+         "只写中位数，前几天会整体偏低，中度污染的日子会被说成轻度。"),
+        ("b", "按中位数写范围，同时写出“最重可能达到”的上限情景", True,
+         "这是本卡的写法（宁防漏报）：结论不夸大，又提醒领导最坏会到哪一级。"),
+        ("c", "直接按最高的那个模式写", False,
+         "最高模式常常偏高。后几天实况低于中位数，按最高写会连续报高，失去可信度。"),
+    ]
+    btns = "".join("<button type='button' class='opt' data-ok='%d' data-fb='%s'><b>%s</b>%s</button>" % (ok, fb, k.upper(), t) for k, t, ok, fb in opts)
+    return ("<div class='quiz' data-reveal='w4'><h4>先判断再揭晓</h4>"
+            "<p>起报时，10 天里有 %d 天模式中位数为轻度，但有 %d 天至少一个模式报到中度及以上（如 %s %s）。写未来十天结论时，你会怎么写？选完后图上会显示这 10 天的实况。</p>"
+            "<div class='opts'>%s</div><div class='qfb' hidden><p class='verdict'></p><p>%s</p></div></div>") % (
+        sum(lv(r["median"])[2] == "轻" for r in ST), sum(r["max"] > 150 for r in ST),
+        daylab(peak["date"]), "、".join("%s %d" % (m, DAILY[m]["days"][ST.index(peak)]["aqi"]) for m in VN if DAILY[m]["days"][ST.index(peak)]["aqi"] > 200) or "最高 %d" % peak["max"],
+        btns, fact)
+
 
 def final_table():
     head = "".join(f"<th colspan='3' class='{'far' if i >= 7 else ''}'>{daylab(r['date'])}（第{i+1}天）</th>"
@@ -97,8 +149,8 @@ def figs(role=None):
         fig("图表〇　昨日空气质量回顾", "回顾本市实况" if role == "city" else "回顾数据包覆盖的城市",
             "交付件", review_table(role), "2054 年 1 月 21 日城市日均实况，AQI 使用存档值，浓度单位 μg/m³。", out=True, sample=True),
         fig("图表一　多模式逐日 AQI 等级矩阵", "看各模式是否一致", "自用", matrix(), NOTE + "格内列 AQI 和首污。", sample=True),
-        fig("图表二　多模式 AQI 分歧图", "看每天分歧有多大", "自用", spread_chart(),
-            NOTE + "色带为最高到最低，粗线为中位数，悬停可查看各模式数值。", sample=True),
+        fig("图表二　多模式预报曲线与实况", "看模式分歧和最近实况", "自用", spread_chart() + quiz(),
+            NOTE + "柱为实况日均 AQI，按国标六级上色；色带为各模式最高到最低，粗线为中位数，细线为各模式（点上方模式名可显示或隐藏）。悬停可查看数值。", sample=True),
         fig("图表三　未来十天空气质量预报结论与刷色表", "样板城市级预报", "交付件", final_table(),
             NOTE + "范围取中位数上下各 10。第 8 至 10 天仅作趋势参考。", out=True, sample=True),
     ]

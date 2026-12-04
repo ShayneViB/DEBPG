@@ -91,7 +91,7 @@ def d1(base, package="2054-01橙色预警", start="2054-01-22 19", end="2054-01-
 
 def day(row):
     conc = {p: compute.rnd(value(row, field), 1 if p == "CO" else 0) for p, field in DAY_COLS.items()}
-    new_aqi, _ = compute.aqi(conc)
+    new_aqi, new_primary = compute.aqi(conc)
     # 判断旧标准污染日只需要分指数 100 的分界，无须再实现一套分指数插值。
     old_polluted = any(conc[p] > limit for p, limit in OLD_LIMIT.items()) or any(
         compute.iaqi(p, conc[p]) > 100 for p in ("CO", "NO2", "SO2", "O3_8h"))
@@ -99,7 +99,8 @@ def day(row):
                 primary=row["primary_pollutant"].replace("-", "—"),
                 pm25=int(conc["PM25"]), pm10=int(conc["PM10"]),
                 co=conc["CO"], no2=int(conc["NO2"]), so2=int(conc["SO2"]), o3_8h=int(conc["O3_8h"]),
-                old_polluted=old_polluted, new_aqi=new_aqi)
+                old_polluted=old_polluted, new_aqi=new_aqi,
+                new_primary="、".join(p.replace("PM25", "PM2.5") for p in new_primary) or "—")
 
 
 def w2(base, daily):
@@ -127,6 +128,17 @@ def w2(base, daily):
         temp=rounded_mean([value(r, "tem_2m_1h") for r in weather.values()], 1),
         rain_days=sum(v >= 0.1 for d, v in rain.items() if coverage[d] == 24),
     )
+    daily_weather = []
+    for stamp in sorted({t[:10] for t in times}):
+        rows = [weather.get(t, {}) for t in times if t.startswith(stamp)]
+        daily_row = dict(date=stamp, hours=coverage[stamp])
+        for key, field in (("wind", "windspeed_10m_1h"), ("rh", "hum_2m_1h"),
+                           ("temp", "tem_2m_1h"), ("rain", "rain_1h")):
+            vals = [value(r, field, optional=True) for r in rows]
+            stat = compute.w3_hourly_stat(vals, precipitation=key == "rain")
+            daily_row[key] = compute.rnd(stat, 2) if stat is not None else None
+        daily_weather.append(daily_row)
+    retrospective_met["days"] = daily_weather
     return dict(history=history, worst_years=summary["worst_years"],
                 retrospective=dict(year="2054", days=period(2054), met=retrospective_met))
 

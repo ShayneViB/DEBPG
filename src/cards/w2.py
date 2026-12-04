@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """指令卡 W2：和往年同期比怎么样？按新标准会多几天污染？（每周会商第 2 页）"""
 from common import daylab, fig, gtable, load, lv, lvtd
+from charts import Plot, chart, label, number, quiz, wk_picker
 
 DATA = load("sample_w2.json")
 HISTORY = DATA["history"]
@@ -119,9 +120,59 @@ def retro_details(content):
     return "<details><summary>2054 年事后回算示范</summary>" + content + "</details>"
 
 
-def hist_table():
-    return (history_table(HISTORY, "旧标准")
-            + retro_details(history_table({RETRO["year"]: RETRO}, "新标准")))
+QUIZ_YEAR = min(HISTORY)
+
+
+def standard_view(new):
+    title = "新标准" if new else "旧标准"
+    dates = [daylab(r["date"]) for r in HISTORY[QUIZ_YEAR]["days"]]
+    p = Plot(len(dates), 1, left=72)
+    body = [label(p.x(i), 34, stamp, "middle") for i, stamp in enumerate(dates)]
+    rows, row_labels = [], []
+    for j, (year, data) in enumerate(HISTORY.items()):
+        top = 55 + j * 64
+        count = changes(data["days"])[int(new)]
+        hide_total = new and year == QUIZ_YEAR
+        row_labels.append(label(p.left - 8, top + 19, year, "end"))
+        row_labels.append(label(p.left - 8, top + 37, f"污染 {count} 天", "end",
+                                "class='wk_solution'" if hide_total else ""))
+        if hide_total:
+            row_labels.append(label(p.left - 8, top + 37, "待揭晓", "end", "class='wk_before'"))
+        cells = []
+        for i, r in enumerate(data["days"]):
+            aqi = r["new_aqi"] if new else r["aqi"]
+            primary = r["new_primary"] if new else r["primary"]
+            grade = lv(aqi)
+            changed = lv(r["aqi"])[2] != lv(r["new_aqi"])[2]
+            body.append(p.strip(i, i+1, grade[3], top=top, bottom=top+48,
+                                attrs="stroke='var(--surface)'"))
+            body.append(label(p.x(i), top+30, aqi, "middle", f"style='fill:{grade[4]}'"))
+            if changed and new:
+                attrs = "stroke='var(--ink)' stroke-width='3'"
+                if hide_total:
+                    attrs += " class='reveal'"
+                body.append(p.strip(i+.04, i+.96, "none", top=top+3, bottom=top+45, attrs=attrs))
+            tip = (f"{year} 年 {dates[i]} · {title} AQI {aqi}（{grade[1]}） · 首污 {primary}"
+                   f" · PM2.5 {r['pm25']} μg/m³ · PM10 {r['pm10']} μg/m³")
+            body.append(p.hit(i, tip, top=top, bottom=top+48))
+            cells.append(lvtd(f"{aqi}<small>{primary}</small>", grade[2]))
+        total = (f"<td class='wk_before'>答题后揭晓</td><td class='wk_solution'>{count}</td>"
+                 if hide_total else f"<td>{count}</td>")
+        rows.append(f"<tr><td>{year}</td>{''.join(cells)}{total}</tr>")
+    fixed = "".join(row_labels)
+    return (chart("wk_w2_"+("new" if new else "old"), p, title+"逐日 AQI", "".join(body)+fixed,
+                  fixed_rows=fixed, grade_legend=True, mobile_axis="每行一年，每格一天，格内为 AQI。")
+            + gtable(["年份", *dates, title+"污染天数"], rows))
+
+
+def standard_quiz():
+    old, new, extra = changes(HISTORY[QUIZ_YEAR]["days"])
+    answer = new - old
+    first = max(0, answer-1)
+    return quiz("wk_w2", f"{QUIZ_YEAR} 年这十天，AQI 严格大于 100 计为污染日。按新标准比旧标准多几天？",
+                [(f"{n} 天", n == answer, "分别统计两套标准下的污染天数。") for n in range(first, first+3)],
+                f"旧标准 {old} 天，新标准 {new} 天，相差 {answer} 天。新增日期为"
+                + "、".join(daylab(r["date"]) for r in extra) + "。")
 
 
 def std_table(periods):
@@ -138,8 +189,28 @@ def std_table(periods):
 
 def met_table():
     m = RETRO["met"]
+    days = m["days"]
+    p = Plot(len(days), 1, left=94)
+    body = [label(p.x(i), 30, daylab(r["date"]), "middle") for i, r in enumerate(days)]
+    titles = []
+    for j, (field, title, unit) in enumerate((("wind","风速","m/s"), ("rh","湿度","%"),
+                                               ("temp","气温","℃"), ("rain","降水","mm"))):
+        values = [r[field] for r in days if r[field] is not None]
+        top = 48 + 54*j
+        titles.append(label(p.left-6, top+24, f"{title} {unit}", "end"))
+        for i, r in enumerate(days):
+            v = r[field]
+            shade = 0 if v is None else (v-min(values))/(max(values)-min(values) or 1)
+            body.append(p.strip(i,i+1,"var(--ink3)",top=top,bottom=top+40,
+                                attrs=f"fill-opacity='{.08+.35*shade:.2f}' stroke='var(--surface)'"))
+            value = number(v, 2) if v is not None else "缺测"
+            body.append(label(p.x(i),top+24,value,"middle"))
+            body.append(p.hit(i, f"{daylab(r['date'])} · {title} {value}" + (f" {unit}" if v is not None else "")
+                              + f" · 记录 {r['hours']} / 24 小时", top=top,bottom=top+40))
+    strip = chart("wk_w2_met",p,"事后同期逐日气象","".join(body+titles),fixed_rows="".join(titles),
+                  mobile_axis="各行分别为风速、相对湿度、气温和降水；同行色深表示数值较高。")
     return ("<p>2051、2052、2053 年同期均缺样板城市气象记录，无法比较三年的扩散条件。</p>"
-            + retro_details(gtable(["年份", "平均风速（m/s）", "平均湿度（%）", "平均气温（℃）", "降水日数", "实况覆盖"],
+            + retro_details(strip + "<p>逐日条带只取满 24 小时的要素。同行颜色越深，数值越高。</p>" + gtable(["年份", "平均风速（m/s）", "平均湿度（%）", "平均气温（℃）", "降水日数", "实况覆盖"],
               [f"<tr><td>{RETRO['year']}</td><td>{m['wind']}</td><td>{m['rh']}</td><td>{m['temp']}</td>"
                f"<td>{m['rain_days']} / {m['complete']} 个完整日</td><td>{m['hours']} / 240 小时</td></tr>"])))
 
@@ -147,9 +218,13 @@ def met_table():
 def figs():
     old, new, _ = changes(RETRO["days"])
     after = retro_details(f"<p>旧标准 {old} 天 → 新标准 {new} 天。</p>" + std_table({RETRO["year"]: RETRO}))
-    return [fig("图表一　近三年同期逐日刷色表", "查看往年每天的 AQI 和首要污染物", "交付件", hist_table(),
-                PERIOD + "不同标准的污染天数不能直接比较，请按同一列比较各年。预测前只取 2051 至 2053 年，折叠部分为目标时段结束后的实况。", out=True, sample=True),
-            fig("图表二　新旧标准重算", "哪些日期由达标变为污染", "交付件", std_table(HISTORY) + after,
+    strip = wk_picker("选择 AQI 标准", [("old","旧标准",standard_view(False)), ("new","新标准",standard_view(True))])
+    return [fig("图表一　近三年同期逐日刷色表", "切换标准，观察污染分界", "交付件",
+                strip + standard_quiz() + retro_details(history_table({RETRO["year"]: RETRO}, "新标准")),
+                PERIOD + "旧标准显示当年记录，新标准用同批浓度重算。新标准下黑框标出级别改变的日子。预测前只取 2051 至 2053 年，折叠部分为目标时段结束后的实况。", out=True, sample=True),
+            fig("图表二　新旧标准重算", "哪些日期由达标变为污染", "交付件",
+                "<p class='wk_before'>完成上题后查看近三年重算明细。</p><div class='wk_solution'>"
+                + std_table(HISTORY) + "</div>" + after,
                 PERIOD + "浓度单位 μg/m³。旧标准 PM2.5、PM10 污染分界为 75、150，新标准为 60、120，均为严格超过。", sample=True),
             fig("图表三　同期气象对比", "核对各年实况覆盖", "交付件", met_table(),
                 PERIOD + "仅事后回算有样板气象站记录，风、湿、温按有效小时平均，降水只统计满 24 小时的日子。", sample=True)]

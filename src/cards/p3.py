@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """指令卡 P3：什么时候可以解除？"""
+import charts
 from common import hourlab, fig, gtable, load
 from .p1 import period
 from .p2 import HOUR1_REFERENCE
@@ -80,6 +81,65 @@ def answer(role):
     return summary(role) + table(role, period) + extra
 
 
+def release_chart(role):
+    data = DATA["timeline"][role]
+    times, obs = data["times"], data["observed"]
+    models = {name: obs + values for name, values in data["forecast"].items()}
+    limit = 150 if role == "city" else 115
+    measure = "AQI" if role == "city" else "PM2.5"
+    unit = "" if role == "city" else " μg/m³"
+
+    def cell(i, v):
+        section = "实况" if i < len(obs) else "预报"
+        if v is None:
+            return "var(--line2)", section + "数据空档"
+        return ("#c48b65" if v > limit else "#b5cabb"), f"{section} {measure} {charts.number(v, 2)}{unit}"
+
+    first_model = next(iter(models))
+    def marks(plot, name, values, top, bottom):
+        x = plot.x(len(obs)-.5)
+        parts = [f"<path d='M{x:.1f} {top} V{bottom}' stroke='var(--ink)' stroke-width='2'/>"]
+        if name == first_model:
+            parts += [charts.label(x-4, top-7, "实况", "end"), charts.label(x+4, top-7, "预报 →")]
+        result = DATA[role]["models"][name]
+        if result["T0"]:
+            start = times.index(result["T0"])
+            stop = min(start+36, len(times))
+            cut = next((i for i in range(start, stop) if values[i] is None or values[i] > limit), stop)
+            y = (top+bottom)/2
+            overlay = plot.strip(start, stop, "none", top=y-5, bottom=y+5, attrs="stroke='#333' stroke-dasharray='3 2'")
+            overlay += plot.strip(start, cut, "#314956", top=y-2, bottom=y+2)
+            overlay += charts.label(plot.x(start), top+10, "T0", "middle")
+            if cut < stop:
+                overlay += charts.label(plot.x(cut), y+5, "×", "middle", "font-weight='bold'")
+            parts.append("<g class='reveal pr_mark'>" + overlay + "</g>")
+        return "".join(parts)
+
+    def after(name, i):
+        r = DATA[role]["models"][name]
+        t = times[i]
+        events = [title for key, title in (("T0", "首次回落 T0"), ("rebound", "反弹"), ("release", "完整窗口起点"))
+                  if t == r.get(key)]
+        return "　" + "、".join(events) if events else ""
+
+    axis = f"深橙为高于 {limit}{unit}，浅绿为达线，灰为数据空档。竖线分隔实况与预报。"
+    body = charts.pr_stripes("pr_p3_"+role, times, models, "实况末段与未来 72 小时", cell=cell, decorate=marks, after=after,
+                             grade=False, axis=axis)
+    name = next((n for n, r in DATA[role]["models"].items() if r["rebound"]), first_model)
+    result = DATA[role]["models"][name]
+    yes = result["release"] is not None
+    rule = "AQI≤150" if role == "city" else "PM2.5 滑动均值<115 μg/m³（后续可等于 115）"
+    fact = f"首个完整窗口从{when(result['release'])}开始。" if yes else "前 72 小时没有完整的连续 36 小时达线窗口。"
+    if result["rebound"]:
+        fact = f"{when(result['T0'])}首次回落，{when(result['rebound'])}反弹，中断首个窗口。" + fact
+    quiz = charts.quiz("pr_p3_"+role, f"只看 {name}，前 72 个预报小时内能否确认解除时段？"
+                      f"从首次{rule}起计 36 个连续预报小时，遇超线或缺测中断，随后重新找窗口。",
+                      [(v, ok, "只计预报，不把实况低值小时算入窗口。") for v, ok in [("能", yes), ("不能", not yes)]], fact)
+    raw = charts.pr_raw_table(["实况末段", *[hourlab(t) for t in times[:len(obs):3]]],
+                              [[measure + unit, *[charts.number(v, 2) for v in obs[::3]]]])
+    return body + "<p>" + axis + "揭晓后虚框为 T0 起 36 小时（截于预报边界），实线为连续达线段，× 标出中断点。</p>" + raw + quiz
+
+
 def figs(role=None):
     role = "city" if role == "city" else "prov"
     note = ("本次过程已发布橙色预警并启动Ⅱ级响应。"
@@ -89,7 +149,7 @@ def figs(role=None):
     if role == "city":
         note += METHOD + f"同一末时六项 1 小时浓度口径 AQI 为 {DATA['hour1']['observed_last']}。"
     return [fig("图表一　解除条件对照表" + ("（样板城市预案）" if role == "city" else "（省级条件）"),
-                "从首次回落起连续检查 36 个钟点", "交付件", summary(role) + table(role), note, out=True, sample=True)]
+                "从首次回落起连续检查 36 个钟点", "交付件", release_chart(role) + "<div class='pr_answer'>" + summary(role) + table(role) + "</div>", note, out=True, sample=True)]
 
 CARD = dict(
     group="P",
@@ -99,7 +159,7 @@ CARD = dict(
     lead="预警启动之后，每天回答同一个问题：现在够不够解除条件，最早什么时候够。",
     deliver="解除时间建议",
     data_use=["多模式空气质量预报", "空气质量实况", "气象形势预报", "重污染天气应急预案"],
-    chart_use=["解除条件对照表"],
+    chart_use=["解除窗口与反弹时间轴", "解除条件对照表"],
     internal="依据同卡 P2。",
     says=["什么时候可以解除？", "能不能提前解除？", "要不要降级？"],
     wants=["一个最早可以解除的时间，以及它依赖什么天气条件。", "解除后会不会马上反弹。", "降级和解除分别够不够条件。"],

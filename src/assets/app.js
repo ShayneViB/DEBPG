@@ -496,3 +496,54 @@ document.querySelectorAll('.chart[data-chart^="mo_"] .cscroll').forEach(scroll =
     if (matchMedia('(hover: none)').matches) event.stopPropagation();
   });
 });
+
+document.addEventListener('change', event => {
+  const select = event.target.closest('.pr_switch > label > select');
+  if (select) {
+    const panels = select.closest('.pr_switch').querySelectorAll(':scope > .pr_panel');
+    panels.forEach((panel, index) => { panel.hidden = index !== select.selectedIndex; });
+  }
+});
+
+// 行被隐藏后，触摸选点和逐小时步进仅在仍显示的行内进行。
+document.addEventListener('click', event => {
+  const chart = event.target.closest('.chart[data-chart^="pr_"]');
+  if (!chart) return;
+  const step = event.target.closest('.hour-step button');
+  const svg = chart.querySelector('.cscroll > svg');
+  if (!step && !svg.contains(event.target)) return;
+  event.stopImmediatePropagation();
+  const target = event.target.closest('.hit');
+  if (target && !target.closest('.off')) {
+    readout(target);
+    return;
+  }
+  const hits = [...svg.querySelectorAll('.hit')].filter(hit => !hit.closest('.off'));
+  if (!hits.length) return;
+  let hit;
+  if (step) {
+    const current = hits.find(el => el.classList.contains('selected')) || hits[0];
+    const row = hits.filter(el => el.getAttribute('y') === current.getAttribute('y'));
+    hit = row[Math.max(0, Math.min(row.length-1, row.indexOf(current) + Number(step.dataset.step)))];
+    hit.scrollIntoView({block:'nearest', inline:'nearest', behavior:'instant'});
+  } else {
+    const pt = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    let bestY = Infinity, bestX = Infinity;
+    for (const candidate of hits) {
+      const box = candidate.getBBox();
+      const y = Math.max(0, box.y - pt.y, pt.y - box.y - box.height);
+      const x = Math.abs(pt.x - box.x - box.width/2);
+      if (y < bestY || (y === bestY && x < bestX)) {
+        hit = candidate; bestY = y; bestX = x;
+      }
+    }
+  }
+  readout(hit);
+}, true);
+
+// 触屏浏览器点按后可能补发另一格的 mouseover，保留实际点按的读数。
+document.addEventListener('mouseover', event => {
+  if (matchMedia('(hover: none)').matches && event.target.closest('.chart[data-chart^="pr_"] .hit')) {
+    event.stopImmediatePropagation();
+  }
+}, true);

@@ -1,7 +1,10 @@
 # -*- coding: utf-8 -*-
 """指令卡 P5：是不是沙尘？沙尘过后多久能好？"""
+from math import ceil
+
+import charts
 from common import hourlab as stamp, fig, gtable, load
-from pipeline.compute import P5_RETURN_TOLERANCE_PCT, p5_isolated_spikes
+from pipeline.compute import P5_RETURN_TOLERANCE_PCT, p5_isolated_spikes, p5 as score_dust
 
 DATA = load("sample_p5.json")
 HOURS = DATA["hourly"]
@@ -43,12 +46,29 @@ def recovery():
             f"五个上游城市最高 {max_up} μg/m³，样板气象站风速 {r['wind']} m/s。此时可提示过程趋于缓解。")
 
 
+def spike_comparison(local, upstream_rows):
+    spikes = set(p5_isolated_spikes(local))
+    cleaned = [dict(row, pm10=None) if row["time"] in spikes else row for row in local]
+    return spikes, score_dust(local, upstream_rows), score_dust(cleaned, upstream_rows)
+
+
+def sample_comparison():
+    local = [dict(time=r["time"].replace("-", "").replace(" ", ""), pm10=r["pm10"], pm25=r["pm25"],
+                  wind_ms=r["wind"], rh_pct=r["rh"], visibility_km=r["vis"]) for r in HOURS]
+    upstream_rows = [dict(time=row["time"], city=n, pm10=value) for n, series in UP.items() if n != "样板城市"
+                     for row, value in zip(local, series)]
+    return spike_comparison(local, upstream_rows)
+
+
+SAMPLE_COMPARISON = sample_comparison()
+
+
 def verdict():
-    screening_rows = [dict(time=r["time"].replace("-", "").replace(" ", ""),
-                           pm10=r["pm10"], visibility_km=r["vis"]) for r in HOURS]
-    spikes = p5_isolated_spikes(screening_rows)
-    review = "待人工核实的孤立尖峰时刻为" + "、".join(spikes) + "。" if spikes else "本时段未检出符合筛查条件的孤立尖峰。"
-    return review + f"四条经验依据满足 {DATA['count']} 条，判为“{DATA['judgement']}”。"
+    spikes, raw, cleaned = SAMPLE_COMPARISON
+    review = ("待人工核实的孤立尖峰时刻为" + "、".join(stamp(t) for t in sorted(spikes)) + "。"
+              if spikes else "本时段未检出符合筛查条件的孤立尖峰。")
+    return (review + f"保留尖峰满足 {raw['count']} 条，判为“{raw['judgement']}”。"
+            f"剔除尖峰后满足 {cleaned['count']} 条，判为“{cleaned['judgement']}”。")
 
 
 RESPONSE = "沙尘造成的污染按预案以发布健康防护提示为主，不按 PM2.5 启动重污染预警。"
@@ -87,7 +107,7 @@ CARD = dict(
     lead="PM10 突然升高时，判断是不是沙尘造成的、从哪里来、什么时候能好，并按预案说清楚该怎么应对。只做判别和话术，不做沙尘扣减计算。",
     deliver="沙尘判别依据、持续时间判断和应对口径",
     data_use=["空气质量实况", "沙尘预报", "周边城市实况", "气象实况"],
-    chart_use=["PM2.5/PM10 比值表", "上游城市先后对比表"],
+    chart_use=["PM10 柱与 PM2.5/PM10 比值线", "上游城市首次越线时间条", "沙尘判别对照表"],
     internal="依据：样板城市监测站周会商第 3 页，3 月 16 日沙尘致 PM10 AQI 288、预报偏低两级；样板省监测站、样板城市、邻市乙、上游城市五周会商（2054-11-13）均提示上游起沙或浮尘。应对口径依据《样板城市重污染天气应急预案（2024 年修订）》1.2。要素产品清单沙尘溯源产品可作佐证。",
     internal_prov="依据：样板城市监测站周会商第 3 页；样板省监测站及各市周会商（2054-11-13）的起沙提示。应对口径依据《样板省重污染天气应急预案（征求意见稿）》：预警只针对 PM2.5 污染过程。要素产品清单沙尘溯源产品可作佐证。",
     says=["是不是沙尘？", "沙尘还要持续多久？", "沙尘要不要启动预警？", "下周会不会有沙尘？"],
@@ -174,9 +194,83 @@ def up_table():
             + "<details><summary>核对六市逐小时 PM10</summary>" + gtable(["时刻", *UP], detail) + "</details>")
 
 
+def dust_chart(result, key, spikes):
+    rows = result["rows"]
+    times = [r["time"] for r in rows]
+    ceiling = max(100, 100 * ceil(max((r["pm10"] or 0 for r in rows), default=0)/100))
+    plot = charts.Plot(len(times), ceiling, left=66, right=50)
+    ratios = [r["ratio"] for r in rows]
+    ratio_max = max(1, ceil(max((v or 0 for v in ratios), default=0)))
+    body = [plot.grid(range(0, ceiling+1, max(100, ceil(ceiling/500)*100))),
+            charts.label(plot.left, 19, "PM10（μg/m³）"), charts.label(plot.width-6, 19, "比值", "end")]
+    for i, r in enumerate(rows):
+        if r["pm10"] is not None:
+            body.append(plot.strip(i+.12, i+.88, "#748b82", top=plot.y(r["pm10"]), attrs="class='s-0'"))
+    body.append(plot.line([None if v is None else v*ceiling/ratio_max for v in ratios], "s-1", stroke="#773951", width=2))
+    for v in (0, .3, ratio_max):
+        body.append(charts.label(plot.width-plot.right+4, plot.y(v*ceiling/ratio_max)+4, v))
+    y = plot.y(.3*ceiling/ratio_max)
+    body.append(f"<path d='M{plot.left} {y} H{plot.width-plot.right}' stroke='#773951' stroke-dasharray='5 3'/>")
+    for i, r in enumerate(rows):
+        note = "　待人工核实尖峰" if r["time"] in spikes else ""
+        pm = charts.number(r["pm10"], 0) + " μg/m³" if r["pm10"] is not None else "置缺" if note else "缺测"
+        body.append(plot.hit(i, f"{stamp(r['time'])}　PM10 {pm}　比值 {charts.number(r['ratio'], 3)}"
+                             f"　风速 {charts.number(r['wind_ms'])} m/s　湿度 {charts.number(r['rh_pct'])} %{note}"))
+    body.append(charts.pr_ticks(plot, times, 18))
+    return charts.chart(key, plot, "PM10 逐小时实况与颗粒物比值", "".join(body), ["PM10 柱", "比值线"],
+                        mobile_axis="左轴为 PM10（μg/m³），右轴为 PM2.5/PM10；虚线为比值 0.3。")
+
+
+def first_chart(result, key):
+    times = [r["time"] for r in result["rows"]]
+    first = {n: entry["time"] for n, entry in result["upstream"].items()}
+    first["样板城市"] = result["local_first"]
+    series = {n: ([r["pm10"] for r in result["rows"]] if n == "样板城市" else UP[n])
+              for n in sorted(first, key=lambda n: (first[n] is None, first[n] or "", n))}
+
+    def marks(plot, name, values, top, bottom):
+        if not first[name]:
+            return charts.label(plot.left+4, top+16, "窗口内未超过")
+        i = times.index(first[name])
+        x = plot.x(i)
+        side = 1 if i < len(times)*.8 else -1
+        return ("<g class='pr_mark'>" + f"<path d='M{x} {top} V{bottom}' stroke='#35291e' stroke-width='3'/>"
+                + charts.label(x+5*side, top+14, stamp(times[i]), "start" if side > 0 else "end",
+                               "style='paint-order:stroke;stroke:white;stroke-width:3px'") + "</g>")
+
+    def cell(i, v):
+        if v is None:
+            return "var(--line2)", "缺测"
+        return ("#b9764e" if v > 250 else "#e1e7de"), f"PM10 {v:g} μg/m³"
+
+    return charts.pr_stripes(key, times, series, "各市首次超过 250 μg/m³ 的先后", cell=cell, decorate=marks,
+                             grade=False, axis="棕色为 PM10 >250 μg/m³，竖线标首次越线，按首次越线先后排序。")
+
+
+def dust_exercise():
+    spikes, raw, cleaned = SAMPLE_COMPARISON
+    choices, verdicts = [], []
+    for key, title, result in [("raw", "保留尖峰", raw), ("clean", "剔除尖峰", cleaned)]:
+        choices.append((title, dust_chart(result, "pr_p5_"+key, spikes) + "<h4>各市首次越线先后</h4>" +
+                        first_chart(result, "pr_p5_first_"+key)))
+        verdicts.append([title, *["满足" if v else "未满足" for v in (result["evidence"][k] for k in ("surge", "low_ratio", "upstream_first", "windy_dry"))],
+                         f"{result['count']} 条", result["judgement"]])
+    fact = f"剔除尖峰后满足 {cleaned['count']} 条，判为“{cleaned['judgement']}”。"
+    question = ("仅将待核尖峰的本地 PM10 置缺后，满足几条依据？逐项计数：① 6 小时内 PM10 至少翻倍；"
+                "② 有突升终点比值 <0.3；③ 有上游城市先于本市超过 250 μg/m³；"
+                "④ 有突升段风速升高且终点 ≥4 m/s，同时湿度下降且终点 <40 %。")
+    quiz = charts.quiz("pr_p5", question, [(f"{n} 条", n == cleaned["count"], "四项分别判断，每项最多计一次。")
+                                          for n in range(len(cleaned["evidence"])+1)], fact)
+    screened = "、".join(stamp(t) for t in sorted(spikes)) or "本时段未检出"
+    return (charts.pr_switch("PM10 筛查对照", choices) + "<p>待核尖峰：" + screened +
+            "。筛查要求 PM10 至少达到前后相邻小时各自的 4 倍，并且能见度未同步下降。" + RETURN_RULE + "</p>" + quiz +
+            "<div class='pr_answer'>" + charts.pr_raw_table(["口径", "突升", "低比值", "上游先升", "风大干燥",
+                                                         "满足条数", "判别"], verdicts) + "</div>")
+
+
 def figs():
     note = "2053 年 4 月 10 日 12 时至 14 日 23 时，样板城市 4 月 12 日沙尘过程。"
-    return [fig("图表一　PM2.5/PM10 比值及气象实况", "查看突升、峰值和好转条件", "交付件", ratio_table(),
+    return [fig("图表一　PM2.5/PM10 比值及气象实况", "查看突升、峰值和好转条件", "交付件", dust_exercise() + "<h4>原始实况核对表（保留尖峰）</h4>" + ratio_table(),
                 note + f"12 日日均 PM10 为 {DATA['daily_pm10']} μg/m³，分指数 {DATA['daily_iaqi']}。表中浓度为小时值（μg/m³），气象取样板气象站。" + two_waves(), out=True, sample=True),
-            fig("图表二　上游城市先后对比", "五个方向城市与样板城市首次越线的时差", "交付件", up_table(),
+            fig("图表二　上游城市先后对比（保留尖峰）", "五个方向城市与样板城市首次越线的时差", "交付件", up_table(),
                 note + lead_note(), out=True, sample=True)]

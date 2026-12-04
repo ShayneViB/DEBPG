@@ -178,3 +178,12 @@ def wk_picker(label_text, choices):
         panels.append(wk_panel(key, content, i == 0))
     return (f"<div class='wk_picker'><div class='wk_choices' role='group' aria-label='{escape(label_text)}'>"
             + "".join(buttons) + "</div>" + "".join(panels) + "</div>")
+def mo_chart(key, plot, title, body, **options):
+    """月卡按日或按模式读图，沿用共用选点、图例和移动端滚动。"""
+    html = chart(key, plot, title, body, **options)
+    return html.replace("上一小时", "上一天").replace("下一小时", "下一天")
+
+
+def mo_select(label_text, name, options):
+    items = "".join(f"<option value='{escape(key)}'>{escape(title)}</option>" for key, title in options)
+    return f"<label>{escape(label_text)} <select data-mo-select='{name}'>{items}</select></label>"

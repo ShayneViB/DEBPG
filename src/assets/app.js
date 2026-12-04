@@ -437,3 +437,62 @@ document.addEventListener('click', function wk_select(event) {
     if (hit) readout(hit);
   }
 });
+
+// 月卡的筛选器只切换同一图组内的数据，切换指标时保留各自选中的模式。
+document.addEventListener('change', event => {
+  const select = event.target.closest('select[data-mo-select]');
+  if (!select) return;
+  const key = select.dataset.moSelect;
+  const scope = select.closest('.mo_models') || select.closest('figure');
+  scope.querySelectorAll('[data-mo-' + key + ']').forEach(panel => {
+    panel.hidden = panel.getAttribute('data-mo-' + key) !== select.value;
+  });
+});
+
+function mo_annualMean(total, elapsed, days, remaining, target) {
+  const mean = (total + remaining * days) / (elapsed + days);
+  return {mean, meets: mean <= target};
+}
+
+function mo_updateSlider(input) {
+  const values = input.dataset;
+  const result = mo_annualMean(+values.total, +values.elapsed, +values.days, input.valueAsNumber, +values.target);
+  const units = ' μg/m³';
+  input.setAttribute('aria-valuetext', input.value + units);
+  const formatter = new Intl.NumberFormat('zh-CN', {minimumFractionDigits: 2, maximumFractionDigits: 2, roundingMode: 'halfEven'});
+  let shown = formatter.format(result.mean);
+  if (shown === formatter.format(+values.target) && result.mean !== +values.target) {
+    shown = new Intl.NumberFormat('zh-CN', {maximumFractionDigits: 6, roundingMode: 'halfEven'}).format(result.mean);
+  }
+  input.closest('.mo_slider').querySelector('output').textContent =
+    '剩余日均 ' + input.value + units + '，全年均值 ' + shown + units +
+    '，' + (result.meets ? '达标' : '超过目标') + '（按未修约值判断）。';
+}
+
+document.querySelectorAll('.mo_slider input').forEach(input => {
+  mo_updateSlider(input);
+  input.addEventListener('input', () => mo_updateSlider(input));
+});
+
+// 将含答案的原文移出文档，复制富文本、打开追问或切换身份时也只会得到当前内容。
+document.querySelectorAll('.quiz[data-reveal^="mo_"]').forEach(quiz => {
+  const article = quiz.closest('article');
+  const saved = new Map();
+  for (const node of article.querySelectorAll('.mo_gated, .say')) {
+    saved.set(node, [...node.childNodes]);
+    node.textContent = node.matches('.say') ? article.querySelector('[data-mo-preview]').dataset.moPreview :
+      '完成本卡图表练习后显示';
+  }
+  quiz.addEventListener('click', event => {
+    if (!event.target.closest('.opt')) return;
+    for (const [node, children] of saved) node.replaceChildren(...children);
+    saved.clear();
+  });
+});
+
+// 触屏由点按选点，忽略横滑后浏览器合成的悬停，避免覆盖刚选中的日期。
+document.querySelectorAll('.chart[data-chart^="mo_"] .cscroll').forEach(scroll => {
+  scroll.addEventListener('mouseover', event => {
+    if (matchMedia('(hover: none)').matches) event.stopPropagation();
+  });
+});

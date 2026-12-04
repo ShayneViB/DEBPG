@@ -44,6 +44,7 @@ def generate(root):
         raise ValueError(f"年度输入不完整：{result['missing_dates']} / {result['missing_previous']}")
     history_remaining = [r["pm25"] for r in past if r["date"][5:] > "12-01"]
     return dict(target=target, issue="2054120120", result=result, forecast=forecast,
+                observed=sorted(current, key=lambda row: row["date"]),
                 typical_remaining=c.mean(history_remaining, 90),
                 pack_examples=[current[0], current[-1], previous[0], previous[-1]])
 

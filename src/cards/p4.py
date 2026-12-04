@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """指令卡 P4：是本地的还是传来的？影响范围多大？"""
+import charts
 from common import daylab, hourlab, fig, gtable, load
 
 P4 = load("sample_p4.json")
@@ -30,7 +31,7 @@ CARD = dict(
     lead="说清楚这轮过程涉及哪些城市、污染从哪里来、会不会和协作省份乙、协作省份甲等周边省份连成一片，以及这对预警联动意味着什么。",
     deliver="影响范围与传输研判：涉及城市、来源构成、传输方向、联动建议",
     data_use=["多模式空气质量预报", "源解析", "气团轨迹", "空气质量实况", "周边城市实况"],
-    chart_use=["周边城市逐时实况对比", "区域来源构成", "供体地区明细", "行业构成", "后向轨迹摘要"],
+    chart_use=["周边城市逐时实况对比", "区域来源构成", "各供体逐日占比堆叠图及明细", "行业构成", "后向轨迹摘要"],
     internal="要素产品清单源解析（OSAM）、气团轨迹与聚类、拉格朗日扩散（LPDM）产品。依据之一：中国环境监测总站《污染形势回顾交流》（区域业务交流材料）。",
     says=["这轮影响范围多大？", "会不会跨省？", "要不要和协作省份乙、协作省份甲联动？"],
     wants=["涉及的城市名单，以及是否连片。", "本地生成和外来传输各占多少。", "要不要扩大预警和管控的范围。"],
@@ -175,6 +176,55 @@ def region_details():
     return "".join(sections)
 
 
+def donor_chart():
+    days = P4["days"]
+    names = sorted({name for day in days if day["source"] for name, pct in day["source"]["regions"].items() if pct})
+    plot = charts.Plot(len(days), 100, left=75, right=30)
+    body = [plot.grid([0, 25, 50, 75, 100]), charts.label(plot.left, 21, "占已解析合计（%）")]
+    colors = ("#385e50", "#b36542", "#668197", "#987390", "#73854e", "#966d4d", "#647773",
+              "#ae7775", "#776e95", "#9b894e", "#4b7e80", "#937b70", "#839773", "#8e6176",
+              "#436785", "#b59278", "#5d6359", "#8e9378", "#a36654", "#7d8c99")
+    for i, day in enumerate(days):
+        body.append(charts.label(plot.x(i), plot.y(0)+23, daylab(day["date"]), "middle"))
+        if not day["source"]:
+            body += [charts.label(plot.x(i), plot.y(50), "缺报", "middle"), plot.hit(i, daylab(day["date"])+"　源解析缺报")]
+            continue
+        regions = day["source"]["regions"]
+        base = 0
+        tips = []
+        for j, name in enumerate(names):
+            pct = regions.get(name, 0)
+            if not pct:
+                continue
+            body.append(plot.strip(i+.16, i+.84, colors[j % len(colors)], top=plot.y(base+pct), bottom=plot.y(base),
+                                   attrs=f"class='s-{j}' stroke='#fbf9f1' stroke-width='.5'"))
+            if pct >= 10:
+                body.append(charts.label(plot.x(i), plot.y(base+pct/2)+4, f"{name} {pct:g} %", "middle",
+                                         f"class='s-{j}' style='fill:white'"))
+            tips.append(f"{name} {pct:g} %")
+            base += pct
+        body.append(plot.hit(i, daylab(day["date"]) + "　" + "，".join(tips)))
+    key = "<div class='legend pr_key' role='group' aria-label='显示或隐藏供体'>" + "".join(
+        f"<button type='button' class='lg' aria-pressed='true' data-s='s-{j}'>"
+        f"<i style='background:{colors[j % len(colors)]}'></i>{name}</button>" for j, name in enumerate(names)) + "</div>"
+    graphic = charts.chart("pr_p4_source", plot, "各供体逐日贡献占比", "".join(body),
+                           mobile_axis="纵轴为当日已解析合计的占比（0 至 100 %），缺报留空。")
+    day = next(d for d in days if d["source"])
+    ranks = day["source"]["regions"]
+    local, = (n for n, g in day["region_group"].items() if g == "本地")
+    highest = max(ranks.values())
+    top = "、".join(n for n in ranks if ranks[n] == highest)
+    yes = ranks[local] == highest
+    quiz = charts.quiz("pr_p4", f"{daylab(day['date'])} 在已解析的单个供体中，样板城市本地占比是否居首（含并列）？"
+                       "按各供体占当日已解析合计的百分比比较。",
+                       [(s, ok, "比较单个供体，省内其他或外省合计不可当作单个供体。") for s, ok in [("是", yes), ("否", not yes)]],
+                       f"本地 {ranks[local]:.2f} %，最高为{top} {highest:.2f} %。")
+    graphic = graphic.replace("<div class='cscroll'", key + "<div class='cscroll'", 1)
+    data = [[name, *[f"{d['source']['regions'].get(name, 0):.2f} %" if d["source"] else "缺报" for d in days]]
+            for name in names]
+    return graphic + quiz + charts.pr_raw_table(["供体", *[daylab(d["date"]) for d in days]], data)
+
+
 def figs(role=None):
     comp = P4["comparison"]
     hourly = comp["aqi_by_hour"]
@@ -186,7 +236,10 @@ def figs(role=None):
                        [[hourlab(t), *[values[city] for city in city_names]]
                         for t,values in sorted(hourly.items())])
     observation = fig("周边城市逐时实况对比", "区域污染是否同时出现", "实况复盘",
-                      table(["城市", *[hourlab(t) for t in times], "与样板城市同时超过 100（小时）"],rows)
+                      charts.pr_stripes("pr_p4_cities", sorted(hourly),
+                                        {n: [hourly[t].get(n) for t in sorted(hourly)] for n in city_names},
+                                        "多城市逐小时 AQI 国标色带", axis="每行一个城市，每格为一小时 AQI。")
+                      + table(["城市", *[hourlab(t) for t in times], "与样板城市同时超过 100（小时）"],rows)
                       + "<details><summary>查看逐小时 AQI</summary>" + full_table + "</details>",
                       "2054 年 1 月 24–26 日逐小时 AQI；表中抽列每日 00、12 时，末列使用完整 72 小时。"
                       "24 日 00 时各市均已越线，无法从本窗口推算起涨先后。同期样板气象站有效非静风 69 小时，其中东北风 22 小时、出现最多；此表为事后核对。",sample=True)
@@ -194,8 +247,9 @@ def figs(role=None):
     figures = [fig("样板城市 PM2.5 来源构成", "本地、省内其他及省外贡献", "交付件",
                    shares("groups",group_names),PERIOD+SOURCE_NOTE,out=True,sample=True),
                fig("各供体地区贡献占比", "样板省各市及省外各省分列", "交付件",
-                   region_details(),PERIOD+"区域 R01、R02 未查到归属，按两个独立区域计入。"
-                   "24、25 日 l1 的 R02 分别占 99.75%、98.69%，l0 中本地和周边贡献较多。暂用 l0 展示，层定义待模型组确认。",sample=True),
+                   donor_chart() + "<div class='pr_answer'>" + region_details() + "</div>",
+                   PERIOD+"占比仅限已解析部分，已解析合计与总浓度未闭合，待模型组确认。"+"区域 R01、R02 未查到归属，按两个独立区域计入。"
+                   "24、25 日 l1 的 R02 分别占 99.75%、98.69%，l0 中本地和周边贡献较多。暂用 l0 展示，层定义待模型组确认。",out=True,sample=True),
                fig("行业贡献占比", "对全部供体按行业汇总", "交付件",
                    shares("sectors",["民用","工业","交通","农业","电厂","其他","溶剂","植被"]),
                    PERIOD+"24、25 日均以民用占比最高。分母为当日已解析合计。",sample=True)]

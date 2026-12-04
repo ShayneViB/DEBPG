@@ -158,3 +158,53 @@ def number(value, digits=1):
         return "缺测"
     formatted = f"{rnd(value, digits):.{digits}f}"
     return formatted.rstrip("0").rstrip(".") if digits else formatted
+
+
+def pr_switch(title, choices):
+    options = "".join(f"<option value='{i}'>{escape(name)}</option>" for i, (name, _) in enumerate(choices))
+    panels = "".join(f"<div class='pr_panel'{'' if i == 0 else ' hidden'}>{panel}</div>"
+                     for i, (_, panel) in enumerate(choices))
+    return (f"<div class='pr_switch'><label>{escape(title)} <select>{options}</select></label>"
+            f"{panels}</div>")
+
+
+def pr_ticks(plot, times, every):
+    from common import hourlab
+    return "".join(label(plot.x(i), plot.y(0)+22, hourlab(times[i]), "middle")
+                   for i in range(every//2, len(times), every))
+
+
+def pr_stripes(key, times, series, title, *, axis, decorate=None, cell=None, after=None, grade=True):
+    """逐小时热力带。各行共享同一时轴，灰色表示缺值，装饰和热区按行显隐。"""
+    from common import hourlab
+    plot = Plot(len(times), 1, left=116, right=24, top=22, bottom=38)
+    height = (plot.y(0)-plot.top)/len(series)
+    body, fixed = [], []
+    for j, (name, values) in enumerate(series.items()):
+        top = plot.top + height*j
+        bottom = top + height - 4
+        row_label = label(plot.left-8, (top+bottom)/2+4, name, "end", f"class='s-{j}'")
+        fixed.append(row_label)
+        row = [row_label]
+        for i, value in enumerate(values):
+            if cell:
+                color, reading = cell(i, value)
+            elif value is None:
+                color, reading = "var(--line2)", "缺测"
+            else:
+                color, reading = lv(value)[3], f"AQI {value}（{lv(value)[1]}）"
+            row.append(plot.strip(i, i+1, color, top=top, bottom=bottom))
+            detail = after(name, i) if after else ""
+            row.append(plot.hit(i, f"{hourlab(times[i])}　{name}　{reading}", detail, top=top, bottom=bottom))
+        if decorate:
+            row.append(decorate(plot, name, values, top, bottom))
+        body.append(f"<g class='s-{j}'>" + "".join(row) + "</g>")
+    body.append(pr_ticks(plot, times, 24 if len(times) > 96 else 12))
+    return chart(key, plot, title, "".join(body), list(series), grade_legend=grade,
+                 fixed_rows="".join(fixed), mobile_axis=axis)
+
+
+def pr_raw_table(headers, rows):
+    from common import gtable
+    return gtable(headers, ["<tr>" + "".join(f"<td>{escape(str(v))}</td>" for v in row) + "</tr>"
+                            for row in rows])

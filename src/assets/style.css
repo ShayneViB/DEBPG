@@ -479,3 +479,27 @@ figure:not(.revealed) .calm-detail tr>:last-child{display:none}
 .chart .grade-key{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 8px;font-size:12px}
 .chart .grade-key span{display:inline-flex;align-items:center;gap:4px}
 .chart .grade-key i{width:12px;height:12px;border:1px solid var(--ink3)}
+
+
+.pr_switch > label{display:flex;align-items:center;gap:.7em;margin:0 0 .75em;font-weight:700}
+.pr_switch select{font:inherit;padding:.35em .6em;max-width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--ink);border-radius:var(--r)}
+.pr_panel[hidden],figure:not(.revealed) .pr_answer{display:none}
+.pr_mark{pointer-events:none}
+.pr_key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin:8px 0}
+.pr_key i{display:inline-block;width:12px;height:12px;vertical-align:middle;margin-right:4px}
+@media(max-width:700px){
+  .chart[data-chart^="pr_"] .cscroll > svg{width:880px;height:300px}
+  .pr_switch select{min-height:44px}
+}
+
+/* 判断题的答案也见于后续范例；按当前身份的揭晓状态同步显示。 */
+body[data-role="city"] article:has(.pr_answer):not(:has(.step:not(.only-prov) figure.revealed)),
+body[data-role="prov"] article:has(.pr_answer):not(:has(.step:not(.only-city) figure.revealed)){
+  --pr_example_display:none;
+  --pr_example_hint:"完成第 3 步的判断题后显示本页样例结果。";
+}
+article:has(.pr_answer) .step:is([data-step="3"],[data-step="4"]) .say,
+article:has(.pr_answer) .step[data-step="4"] .say + .bar{display:var(--pr_example_display,revert)}
+article:has(.pr_answer) .step:is([data-step="3"],[data-step="4"]) h3:has(+ .say)::after{
+  content:var(--pr_example_hint,none);display:block;font-size:.8em;font-weight:400
+}

@@ -507,10 +507,12 @@ figure.revealed .mo_before{display:none}
 figure:not(.revealed) :is(.mo_reference,th:has(.mo_reference_title)){display:none}
 @media(max-width:700px){
   .chart[data-chart^="mo_"] .cscroll svg{height:300px;width:880px}
-  .pr_switch > label{display:flex;align-items:center;gap:.7em;margin:0 0 .75em;font-weight:700}
-  .pr_switch select{font:inherit;padding:.35em .6em;max-width:100%;min-height:44px;background:var(--surface);color:var(--ink);border:1px solid var(--ink);border-radius:var(--r)}
-  .pr_key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin:8px 0}
-  .pr_key i{display:inline-block;width:12px;height:12px;vertical-align:middle;margin-right:4px}
+}
+.pr_switch > label{display:flex;align-items:center;gap:.7em;margin:0 0 .75em;font-weight:700}
+.pr_switch select{font:inherit;padding:.35em .6em;max-width:100%;min-height:44px;background:var(--surface);color:var(--ink);border:1px solid var(--ink);border-radius:var(--r)}
+.pr_key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin:8px 0}
+.pr_key i{display:inline-block;width:12px;height:12px;vertical-align:middle;margin-right:4px}
+@media(max-width:700px){
   .chart[data-chart^="pr_"] .cscroll > svg{width:880px;height:300px}
 }
 .pr_panel[hidden],figure:not(.revealed) .pr_answer{display:none}

@@ -98,7 +98,7 @@ class MonthCharts(unittest.TestCase):
                               key=lambda row: row["date"])
                 self.assertEqual(len(series), len(rows))
                 for row, (tip, _) in zip(rows, series):
-                    self.assertIn(f"{name}预报 {number(row['fc'])}", tip)
+                    self.assertIn(f"{name} 预报 {number(row['fc'])}", tip)
                     self.assertIn(f"实况 {number(row['obs'])}", tip)
         opts = Markup(m3.reference_exercise()).options
         self.assertEqual([name for name, ok in opts.items() if ok], computed["reference"]["AQI"])

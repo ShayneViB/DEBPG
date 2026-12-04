@@ -3,7 +3,7 @@
 from itertools import groupby
 
 import charts
-from common import daylab, hourlab, lv, fig, gtable, load
+from common import LV, daylab, hourlab, lv, fig, gtable, load
 
 JAN = load("sample_models_january.json")
 RESULT = JAN["p2"]
@@ -83,7 +83,9 @@ def timeline(method):
         by_time = dict(zip(record["times"], record["values"]))
         series[name] = [by_time.get(t) for t in times]
 
-    spans = {name: {v: longest_segment(values, v) for v in (150, 200, 300)} for name, values in series.items()}
+    prov = method == "prov"
+    lines = (115, 150, 250) if prov else (150, 200, 300)
+    spans = {name: {v: longest_segment(values, v) for v in lines} for name, values in series.items()}
 
     def marks(plot, name, values, top, bottom):
         parts = []
@@ -96,16 +98,20 @@ def timeline(method):
 
     def cell(i, value):
         if value is None:
-            return "var(--line2)", "24 小时滑动窗口未满" if method == "city" and i < 23 else "缺测", None
+            return "var(--line2)", "24 小时滑动窗口未满" if method in ("city", "prov") and i < 23 else "缺测", None
+        if prov:
+            g = PM_LEVELS[sum(value > t for t in (35, 60, 115, 150, 250))]
+            return g[1], f"PM2.5 滑动均值 {{}} μg/m³（{g[0]}）", value
         return lv(value)[3], f"AQI {{}}（{lv(value)[1]}）", value
 
     def after(name, i):
         details = [f">{v} 最长段 {run[1]-run[0]} 小时" for v, run in spans[name].items() if run and run[0] <= i < run[1]]
         return "　" + "、".join(details) if details else ""
 
-    body = charts.pr_stripes("pr_p2_"+method, times, series, "各模式逐小时 AQI", decorate=marks, cell=cell, after=after,
-                             axis="每行一个模式，横向为时间。揭晓后三道细条自上而下对应 >150、>200、>300。")
-    if method == "city":
+    body = charts.pr_stripes("pr_p2_"+method, times, series, "各模式 PM2.5 24 小时滑动均值" if prov else "各模式逐小时 AQI",
+                             decorate=marks, cell=cell, after=after, grade=not prov,
+                             axis="每行一个模式，横向为时间。揭晓后三道细条自上而下对应 " + "、".join(f">{v}" for v in lines) + "。")
+    if method in ("city", "prov"):
         body = body.replace("</i>缺测</span>", "</i>缺测或滑动窗口未满</span>")
     rows = []
     for name, values in series.items():
@@ -117,7 +123,10 @@ def timeline(method):
     daily = list(dict.fromkeys(t[:8] for t in times))
     peaks = [[name, *[max((v for t, v in zip(times, values) if t.startswith(d) and v is not None), default="—")
                       for d in daily]] for name, values in series.items()]
-    body += charts.pr_raw_table(["每日 AQI 峰值", *map(daylab, daily)], peaks)
+    body += charts.pr_raw_table(["每日 PM2.5 滑动均值峰值（μg/m³）" if prov else "每日 AQI 峰值", *map(daylab, daily)], peaks)
+    if prov:
+        body = PM_KEY + body
+        return body + "<div class='pr_answer'>" + charts.pr_raw_table(["最长连续段", *(f">{v}" for v in lines)], rows) + "</div>"
     return body + "<div class='pr_answer'>" + charts.pr_raw_table(["最长连续段", ">150", ">200", ">300"], rows) + "</div>"
 
 
@@ -130,6 +139,21 @@ def threshold_quiz():
                        "黄色要求至少 36 小时，橙色要求至少 48 小时。达到哪些门槛？",
                        [(s, i == rank, "逐小时连续计数，等于 150 或缺测即中断。") for i, s in enumerate(options)],
                        f"{name} 最长连续 {duration} 小时，{options[rank]}。这里只核对这一项。")
+
+
+PM_LEVELS = [(l[1], l[3]) for l in LV]   # 按 PM2.5 日均限值 35/60/115/150/250 分段，颜色沿用国标六级
+PM_KEY = "<div class='pr_key'>" + "".join(f"<span><i style='background:{c}'></i>{n}</span>" for n, c in PM_LEVELS) +          "<span>（按 PM2.5 浓度 35、60、115、150、250 μg/m³ 分段）</span></div>"
+
+
+def prov_quiz():
+    name = "MODELA"
+    r = RESULT["prov"]["models"][name]
+    rank = int(r["H_mid"] >= 48 and r["N_short"] > 0) + int(r["H_mid"] >= 72 and r["N_short"] > 0)
+    options = ["两项均未达到", "只达到黄色这一项", "黄色和橙色这两项均达到"]
+    return charts.quiz("pr_p2p", f"按省级条件，只检查 {name} 的“中度污染持续”这一项：PM2.5 滑动均值连续高于 115 μg/m³，"
+                       "黄色要求至少 48 小时、橙色至少 72 小时（同时须出现小时浓度高于 150）。看图回答达到哪些？",
+                       [(o, i == rank, "逐小时连续计数，等于 115 或缺测即中断；本例小时浓度高于 150 的有 %d 小时。" % r["N_short"]) for i, o in enumerate(options)],
+                       f"{name} 中度及以上最长连续 {r['H_mid']} 小时，{options[rank]}。这里只核对这一项，重度条件另看。")
 
 
 def figs(role=None, share=lambda markup: markup):
@@ -149,12 +173,15 @@ def figs(role=None, share=lambda markup: markup):
             names = [n for n, r in RESULT[role]["models"].items() if r["level"] == color]
             rows.append(f"<tr><td>{color}</td><td>{condition}</td><td>{'、'.join(names) or '无'}</td></tr>")
         body += gtable(["级别", "市预案连续小时条件", "最高判为该级的模式"], rows)
-    compare = share(charts.pr_switch("逐小时 AQI 口径", [
-        ("24 小时滑动平均", timeline("city")), ("1 小时浓度", timeline("hour1"))]))
-    result_note = hour1_comparison() if city else ""
-    body = compare + threshold_quiz() + "<div class='pr_answer'>" + body + result_note + "</div>"
-    note += (" 图中按地市 AQI 门槛作对照，正式口径待样板城市监测站确认。"
-             "揭晓后细条自上而下标出连续超过 150、200、300 的最长段，并列取首段。省级启动按 PM2.5 条件另判。")
+    if city:
+        compare = share(charts.pr_switch("逐小时 AQI 口径", [
+            ("24 小时滑动平均", timeline("city")), ("1 小时浓度", timeline("hour1"))]))
+        body = compare + threshold_quiz() + "<div class='pr_answer'>" + body + hour1_comparison() + "</div>"
+        note += (" 图中按地市 AQI 门槛作对照，正式口径待样板城市监测站确认。"
+                 "揭晓后细条自上而下标出连续超过 150、200、300 的最长段，并列取首段。")
+    else:
+        body = timeline("prov") + prov_quiz() + "<div class='pr_answer'>" + body + "</div>"
+        note += " 揭晓后细条自上而下标出 PM2.5 滑动均值连续高于 115、150、250 μg/m³ 的最长段。"
     return [fig("图表一　逐小时 AQI 与启动条件对照表" + ("（样板城市预案）" if city else "（省级条件）"),
                 "逐模式列出达到的最高级别", "交付件", body, note + ACTION, out=True, sample=True)]
 

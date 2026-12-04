@@ -86,6 +86,10 @@ def p2_result(models, role, method="roll24"):
     if role == "city":
         result["timeline"] = {name: {k: row["hourly"][k] for k in ("times", "values")}
                               for name, row in result["models"].items()}
+    else:   # 省级按 PM2.5 24 小时滑动均值判级
+        result["timeline"] = {name: {"times": row["rolling"]["times"],
+                                     "values": [None if v is None else c.rnd(v, 1) for v in row["rolling"]["values"]]}
+                              for name, row in result["models"].items()}
     for row in result["models"].values():
         for k in ("rolling", "hourly", "missing"):
             row.pop(k, None)

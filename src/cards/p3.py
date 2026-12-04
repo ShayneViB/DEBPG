@@ -143,7 +143,7 @@ def release_chart(role):
 def figs(role=None):
     role = "city" if role == "city" else "prov"
     note = ("本次过程已发布橙色预警并启动Ⅱ级响应。"
-            f"截至数据包末时尚未解除。取 {when(DATA['issue'])} 起报和 {when(DATA['start'])} 至 {when(DATA['end'])} 实况，"
+            f"截至数据包末时尚未解除。取 {when(DATA['issue'])}起报和 {when(DATA['start'])} 至 {when(DATA['end'])} 实况，"
             "仅用实况末时之后的预报小时确定候选时间，衔接实况计算过程等级。预测，待实际解除后核对。"
             "未确认表示预报窗口内没有足够的连续低值证据。")
     if role == "city":

@@ -118,9 +118,11 @@ def miss_strip(h):
     p = Plot(len(rows), 1, left=86)
     body = label(p.left, 22, f"{h} 小时 AQI 范围预报")
     tracks = [("偏高", 78), ("范围外", 145), ("偏低", 212)]
+    fixed = ""
     for title, y in tracks:
         attrs = "class='mo_before'" if title == "范围外" else "class='reveal'"
         body += label(p.left - 8, y + 4, title, "end", attrs)
+        fixed += label(p.left - 8, y + 4, title, "end", attrs)
         body += f"<line {attrs} x1='{p.left}' x2='{p.width - p.right}' y1='{y}' y2='{y}' stroke='var(--line2)'/>"
     for i, row in enumerate(rows):
         stamp, a = daylab(row["target_date"]), m2_row(row)
@@ -140,7 +142,7 @@ def miss_strip(h):
         if i % 3 == 0:
             body += label(p.x(i), p.height - 18, stamp, "middle")
         body += p.hit(i, tip, after)
-    return mo_chart(f"mo_m2_miss{h}", p, f"{h} 小时范围未命中日期", body,
+    return mo_chart(f"mo_m2_miss{h}", p, f"{h} 小时范围未命中日期", body, fixed_rows=fixed,
                     mobile_axis="答题前标出范围外日期，揭晓后上排为预报偏高、下排为预报偏低。")
 
 

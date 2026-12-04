@@ -85,7 +85,7 @@ def two_waves():
 def lead_note():
     name = "上游城市八"
     i = DATA["first"][name]
-    return (f"{name}{stamp(HOURS[i]['time'])}首次超过 250，属于前一波高值，比样板城市首次越线早 {DATA['leads'][name]} 小时。"
+    return (f"{name}于 {stamp(HOURS[i]['time'])} 首次超过 250，属于前一波高值，比样板城市首次越线早 {DATA['leads'][name]} 小时。"
             "两地首次越线可能对应不同波次，不能把时差直接当作沙尘传输用时。")
 
 
@@ -171,15 +171,19 @@ def ratio_table():
         surge = r["surge_from"] is not None
         when = stamp(HOURS[r["surge_from"]]["time"]) if surge else "—"
         return tr(stamp(r["time"]), r["pm25"], r["pm10"], f"{r['ratio']:.2f}" if r["ratio"] is not None else "—",
-                  r["wind"], r["rh"], r["vis"], when, "低于 0.3" if r["low"] else "—")
+                  r["wind"], r["rh"], r["vis"], ANS.format(when), ANS.format("低于 0.3" if r["low"] else "—"))
 
-    head = ["时刻", "PM2.5", "PM10", "比值", "风速（m/s）", "湿度（%）", "能见度（km）", "突升起点", "比值判据"]
+    head = ["时刻", "PM2.5", "PM10", "比值", "风速（m/s）", "湿度（%）", "能见度（km）",
+            ANS.format("突升起点"), ANS.format("比值判据")]
     i = DATA["surge"]
     key = {HOURS[i]["surge_from"], i, DATA["peak"]}
     if DATA["recovery"] is not None:
         key.add(DATA["recovery"])
     return (gtable(head, [local_row(j) for j in sorted(key)]) + "<details><summary>查看全过程逐小时实况</summary>"
             + gtable(head, [local_row(j) for j in range(len(HOURS))]) + "</details>")
+
+
+ANS = "<span class='pr_answer'>{}</span>"   # 判别依据列答题后显示，答题前不泄露①②
 
 
 def up_table():
@@ -259,13 +263,16 @@ def dust_exercise():
         verdicts.append([title, *["满足" if v else "未满足" for v in (result["evidence"][k] for k in ("surge", "low_ratio", "upstream_first", "windy_dry"))],
                          f"{result['count']} 条", result["judgement"]])
     fact = f"剔除尖峰后满足 {cleaned['count']} 条，判为“{cleaned['judgement']}”。"
-    question = ("仅将待核尖峰的本地 PM10 置缺后，满足几条依据？逐项计数：① 6 小时内 PM10 至少翻倍；"
+    question = (("仅将待核尖峰的本地 PM10 置缺后，" if spikes else "本时段没有待核尖峰，") + "满足几条依据？逐项计数：① 6 小时内 PM10 至少翻倍；"
                 "② 有突升终点比值 <0.3；③ 有上游城市先于本市超过 250 μg/m³；"
                 "④ 有突升段风速升高且终点 ≥4 m/s，同时湿度下降且终点 <40 %。")
     quiz = charts.quiz("pr_p5", question, [(f"{n} 条", n == cleaned["count"], "四项分别判断，每项最多计一次。")
                                           for n in range(len(cleaned["evidence"])+1)], fact)
     screened = "、".join(stamp(t) for t in sorted(spikes)) or "本时段未检出"
-    return (charts.pr_switch("PM10 筛查对照", choices) + "<p>待核尖峰：" + screened +
+    shown = (charts.pr_switch("PM10 筛查对照", choices) if spikes else
+             choices[0][1] + "<p class='note'>本时段未检出可疑单小时尖峰，“保留尖峰”与“剔除尖峰”两套口径结果一致，所以这里只画一套。"
+             "遇到孤立尖峰时（某小时 PM10 是前后小时的 4 倍以上、能见度未下降、下一小时回到原水平），按第 4 步分别算两套。</p>")
+    return (shown + "<p>待核尖峰：" + screened +
             "。筛查要求 PM10 至少达到前后相邻小时各自的 4 倍，并且能见度未同步下降。" + RETURN_RULE + "</p>" + quiz +
             "<div class='pr_answer'>" + charts.pr_raw_table(["口径", "突升", "低比值", "上游先升", "风大干燥",
                                                          "满足条数", "判别"], verdicts) + "</div>")
@@ -273,7 +280,7 @@ def dust_exercise():
 
 def figs():
     note = "2053 年 4 月 10 日 12 时至 14 日 23 时，样板城市 4 月 12 日沙尘过程。"
-    return [fig("图表一　PM2.5/PM10 比值及气象实况", "查看突升、峰值和好转条件", "交付件", dust_exercise() + "<h4>原始实况核对表（保留尖峰）</h4>" + ratio_table(),
+    return [fig("图表一　PM2.5/PM10 比值及气象实况", "查看突升、峰值和好转条件", "交付件", dust_exercise() + "<h4>原始实况核对表" + ("（保留尖峰）" if SAMPLE_COMPARISON[0] else "") + "</h4>" + ratio_table(),
                 note + f"12 日日均 PM10 为 {DATA['daily_pm10']} μg/m³，分指数 {DATA['daily_iaqi']}。表中浓度为小时值（μg/m³），气象取样板气象站。" + two_waves(), out=True, sample=True),
-            fig("图表二　上游城市先后对比（保留尖峰）", "五个方向城市与样板城市首次越线的时差", "交付件", up_table(),
+            fig("图表二　上游城市先后对比" + ("（保留尖峰）" if SAMPLE_COMPARISON[0] else ""), "五个方向城市与样板城市首次越线的时差", "交付件", up_table(),
                 note + lead_note(), out=True, sample=True)]

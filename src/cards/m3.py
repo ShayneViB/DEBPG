@@ -97,7 +97,7 @@ def metric_chart(pollutant):
     if pollutant == "AQI":
         tracks.append(("hit", "级别命中率（%）", 0, 100))
     p = Plot(len(tracks), 1, left=120, right=10)
-    body = ""
+    body, fixed = "", ""
     for j, (key, title, lo, hi) in enumerate(tracks):
         mid = p.x(j)
         span = p.step - 36
@@ -110,9 +110,11 @@ def metric_chart(pollutant):
         for i, (name, row) in enumerate(metrics.items()):
             y = 68 + i * 32
             if not j:
-                body += label(p.left - 8, y + 4, name, "end")
+                names = label(p.left - 8, y + 4, name, "end")
                 if name in refs:
-                    body += label(p.left - 8, y + 18, "主参考", "end", "class='reveal mo_ref'")
+                    names += label(p.left - 8, y + 18, "主参考", "end", "class='reveal mo_ref'")
+                body += names
+                fixed += names
             body += f"<line x1='{left}' x2='{left+span}' y1='{y}' y2='{y}' stroke='var(--line2)'/>"
             value = row[key]
             if value is not None:
@@ -123,7 +125,7 @@ def metric_chart(pollutant):
             suffix = " %" if key in ("hit", "nmb") else unit if key == "rmse" else ""
             body += p.hit(j, f"{name}　{title}　{number(value, 2)}{suffix}，有效 {row['N']} 天",
                           "，主参考模式" if name in refs else "", top=y-14, bottom=y+14)
-    return mo_chart(f"mo_m3_score_{pollutant}", p, LABELS[pollutant] + "模式指标", body,
+    return mo_chart(f"mo_m3_score_{pollutant}", p, LABELS[pollutant] + "模式指标", body, fixed_rows=fixed,
                     mobile_axis="每行一个模式，每列按各自刻度读点；级别命中率仅用于 AQI。")
 
 
@@ -144,7 +146,7 @@ def daily_chart(pollutant, name):
         dates.append(stamp)
         readings.append([number(r["fc"]), number(r["obs"])])
     body += p.strip(0, len(rows), "transparent", attrs=f"class='stripe-hit' data-row='0' data-count='{len(rows)}'")
-    payload = dict(times=dates, formats=[f"{name}预报 {{}}{unit}，实况 {{}}{unit}"],
+    payload = dict(times=dates, formats=[f"{name} 预报 {{}}{unit}，实况 {{}}{unit}"],
                    details=[], rows=[["", readings, [0]*len(rows), []]])
     return mo_chart(f"mo_m3_daily_{pollutant}", p, name + "逐日预报与实况", body, readings=payload,
                     names=["预报", "实况"], model_keys=True, mobile_axis=f"纵轴为 {LABELS[pollutant]}{unit}。")

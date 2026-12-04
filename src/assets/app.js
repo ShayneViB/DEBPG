@@ -412,3 +412,28 @@ document.addEventListener('click', e => {
   const hit = svg.closest('.chart').dataset.chart === 'w4' ? e.target.closest('.hit') : nearestHour(svg, e.clientX, e.clientY);
   if (hit) readout(hit);
 });
+
+document.addEventListener('click', function wk_select(event) {
+  if (event.target.closest('.quiz[data-reveal^="wk_"] .opt')) {
+    const figure = event.target.closest('figure');
+    for (const hit of figure.querySelectorAll('.hit.selected')) {
+      if (hit.getClientRects().length) readout(hit);
+    }
+    return;
+  }
+  const choice = event.target.closest('[data-wk-pick]');
+  if (!choice) return;
+  const picker = choice.closest('.wk_picker');
+  const key = choice.dataset.wkPick;
+  for (const button of picker.querySelectorAll('button[data-wk-pick]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.wkPick === key));
+  }
+  for (const cell of picker.querySelectorAll('td[data-wk-pick]')) {
+    cell.classList.toggle('wk_active', cell.dataset.wkPick === key);
+  }
+  for (const panel of picker.querySelectorAll('[data-wk-panel]')) {
+    panel.hidden = panel.dataset.wkPanel !== key;
+    const hit = !panel.hidden && panel.querySelector('.hit.selected');
+    if (hit) readout(hit);
+  }
+});

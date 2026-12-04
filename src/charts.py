@@ -158,3 +158,23 @@ def number(value, digits=1):
         return "缺测"
     formatted = f"{rnd(value, digits):.{digits}f}"
     return formatted.rstrip("0").rstrip(".") if digits else formatted
+
+
+def wk_button(key, title, selected):
+    return (f"<button type='button' class='wk_choice' data-wk-pick='{escape(key)}' "
+            f"aria-pressed='{str(selected).lower()}'>{escape(title)}</button>")
+
+
+def wk_panel(key, content, selected):
+    hidden = "" if selected else " hidden"
+    return f"<div data-wk-panel='{escape(key)}'{hidden}>{content}</div>"
+
+
+def wk_picker(label_text, choices):
+    """每组使用独立的按钮和面板，同一张卡的其他图保持当前选择。"""
+    buttons, panels = [], []
+    for i, (key, title, content) in enumerate(choices):
+        buttons.append(wk_button(key, title, i == 0))
+        panels.append(wk_panel(key, content, i == 0))
+    return (f"<div class='wk_picker'><div class='wk_choices' role='group' aria-label='{escape(label_text)}'>"
+            + "".join(buttons) + "</div>" + "".join(panels) + "</div>")

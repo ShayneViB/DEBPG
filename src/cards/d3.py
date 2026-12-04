@@ -1,5 +1,6 @@
 """指令卡 D3：预报怎么又变了？"""
 from common import daylab, lv, lvtd, fig, gtable, load
+from charts import Plot, chart, label, quiz, wk_button, wk_panel
 from pipeline.sample_archive import MANUAL_TIMING
 
 DATA = load("sample_d3.json")
@@ -21,7 +22,8 @@ def sample_pack():
         for model, value in run["values"].items():
             lines.append(f"{run['issue']}\t{DATA['target']}\t{model}\t{value if value is not None else '—'}")
     return ("<p>" + MANUAL_TIMING + "下表列出对 1 月 24 日的历次预报，均按模式起报日对齐。</p>"
-            "<details><summary>查看历次人工预报、实况与同期模式预报</summary><pre>" + "\n".join(lines) + "</pre></details>")
+            "<p class='wk_before'>在滚动矩阵中先判断稳定性，揭晓后可查看含实况的完整数据包。</p>"
+            "<details class='wk_solution'><summary>查看历次人工预报、实况与同期模式预报</summary><pre>" + "\n".join(lines) + "</pre></details>")
 
 
 CARD = dict(
@@ -81,6 +83,45 @@ CARD = dict(
     skill_out="起报日 × 目标日对比表；明显变化的目标日与调整方向；各目标日稳定性；已有实况的命中情况；一句变化说明；需要人工复核的事项。",
 )
 
+def range_plot(target, data, issues, ymax):
+    p = Plot(len(issues), ymax)
+    body = [p.grid(range(0, ymax+1, 50)), label(p.left,22,daylab(target)+" 的预报 AQI 范围")]
+    obs = data.get("obs_aqi")
+    if obs is not None:
+        body.append(f"<g class='reveal'><line x1='{p.left}' x2='{p.width-p.right}' y1='{p.y(obs):.1f}' "
+                    f"y2='{p.y(obs):.1f}' stroke='var(--ink)' stroke-dasharray='6 4' stroke-width='2'/>"
+                    + label(p.width-p.right,p.y(obs)-6,f"实况 AQI {obs:g}","end") + "</g>")
+    by_issue = {r["issue"]:r for r in data["issues"]}
+    for i, issue in enumerate(issues):
+        stamp = daylab(issue)
+        body.append(label(p.x(i),p.y(0)+22,stamp,"middle"))
+        r = by_issue.get(issue)
+        if r:
+            lo, hi = r["fc_lo"], r["fc_hi"]
+            body.append(p.strip(i+.32,i+.68,lv(hi)[3],top=p.y(hi),bottom=p.y(lo),
+                                attrs="stroke='var(--ink)' stroke-width='1'"))
+            body.append(label(p.x(i),p.y(hi)-5,hi,"middle"))
+            body.append(label(p.x(i),p.y(lo)+16,lo,"middle"))
+            value = f"AQI {lo}–{hi} · {r['level']}"
+        else:
+            body.append(label(p.x(i),p.y(0)-10,"—","middle"))
+            value = "未覆盖目标日"
+        body.append(p.hit(i,f"{stamp} 起报 → {daylab(target)} · {value}",
+                          f" · 实况 AQI {obs:g}" if obs is not None else " · 实况缺测"))
+    return chart("wk_d3", p, daylab(target)+" 历次起报的 AQI 范围", "".join(body),grade_legend=True,
+                 mobile_axis=f"纵轴 AQI 0–{ymax}；竖条两端为下限、上限，揭晓后虚线为实况。")
+
+
+def stability_quiz(target, data):
+    recent = data["issues"][-3:]
+    labels = "、".join(daylab(r["issue"])+" 起报 "+r["level"] for r in recent)
+    answer = data["stability"]
+    return quiz("wk_d3", f"{daylab(target)} 最近三次有效起报是否稳定？比较相邻起报的级别两端，"
+                "均未变为稳定，变一次为基本稳定，变两次为不稳定。少于三次为样本不足。",
+                [(s,s==answer,"按相邻起报的级别变化次数判断。") for s in ("基本稳定","稳定","不稳定","样本不足")],
+                f"{labels}。按规则判为{answer}。")
+
+
 def figs():
     targets = sorted(DATA["targets"])
     rows = []
@@ -88,10 +129,20 @@ def figs():
         cells = []
         for target in targets:
             r = forecasts.get(target)
-            cells.append(lvtd(f"{r['level']}<small>{r['lo']}–{r['hi']}</small>", r["level"]) if r else "<td>—</td>")
+            cell = lvtd(f"{r['level']}<small>{r['lo']}–{r['hi']}</small>", r["level"],
+                        "wk_active" if target == DATA["target"] else "lv") if r else "<td>—</td>"
+            cells.append(cell.replace("<td",f"<td data-wk-pick='{target}'",1))
         rows.append("<tr><td>" + daylab(issue) + "</td>" + "".join(cells) + "</tr>")
-    rows.append("<tr><td>实况</td>" + "".join(
-        lvtd(f"{v:g} · {lv(v)[1]}", lv(v)[2]) for v in (DATA["observations"][t] for t in targets)) + "</tr>")
+    rows.append("<tr class='wk_solution'><td>实况</td>" + "".join(
+        lvtd(f"{v:g} · {lv(v)[1]}", lv(v)[2]) if v is not None else "<td>缺测</td>"
+        for v in (DATA["observations"].get(t) for t in targets)) + "</tr>")
+    values = [r["fc_hi"] for d in DATA["targets"].values() for r in d["issues"]]
+    values += [v for v in DATA["observations"].values() if v is not None]
+    ymax = max(50, int((max(values)+49)//50)*50)
+    choices = [wk_button(t,daylab(t),t == DATA["target"]) for t in targets]
+    plots = "".join(wk_panel(t,range_plot(t,DATA["targets"][t],list(DATA["matrix"]),ymax),
+                             t == DATA["target"]) for t in targets)
+    picker = ("<div class='wk_picker'>" + gtable(["起报日 / 目标日"]+choices,rows) + plots + "</div>")
     runs = DATA["model_runs"]
     names = list(dict.fromkeys(n for run in runs for n in run["values"]))
     model_rows = []
@@ -100,8 +151,9 @@ def figs():
         model_rows.append("<tr>" + "".join(f"<td>{v if v is not None else '—'}</td>" for v in cells) + "</tr>")
     return [
         fig("图表一　人工滚动起报与实况", "沿同一列看调整", "每日简报",
-            gtable(["起报日 / 目标日"] + [daylab(t) for t in targets], rows),
+            picker + stability_quiz(DATA["target"], FOCUS),
             "2054 年 1 月 23–25 日样板城市。1 月 24 日 18 时启动橙色预警响应。" + MANUAL_TIMING +
+            "点选列标题或格子，查看该目标日的历次预报。竖条表示范围，颜色取上限对应的级别。答题后虚线标出实况。"
             "1 月 23 日晚起报、24 日上午发布的这批人工预报，首个目标日是 25 日。该行 23、24 日均在预报期外，以“—”表示。", out=True, sample=True),
         fig("图表二　各次模式起报对 1 月 24 日的判断", "逐日 AQI", "会商参考",
             gtable(["起报日"] + names + ["中位数", "最高值"], model_rows),

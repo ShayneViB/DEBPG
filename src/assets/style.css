@@ -479,3 +479,19 @@ figure:not(.revealed) .calm-detail tr>:last-child{display:none}
 .chart .grade-key{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 8px;font-size:12px}
 .chart .grade-key span{display:inline-flex;align-items:center;gap:4px}
 .chart .grade-key i{width:12px;height:12px;border:1px solid var(--ink3)}
+
+.wk_choices{display:flex;flex-wrap:wrap;gap:.45rem;margin:.5rem 0}
+.wk_choice{font:inherit;font-size:14px;padding:.45rem .85rem;min-height:40px;color:var(--ink);background:var(--surface);border:1px solid var(--ink);border-radius:var(--r);cursor:pointer}
+.wk_choice[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.wk_choice:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wk_picker td[data-wk-pick]{cursor:pointer}
+.wk_picker td.wk_active{box-shadow:inset 2px 0 var(--ink),inset -2px 0 var(--ink)}
+.wk_picker [data-wk-panel][hidden]{display:none}
+article:has(.quiz[data-reveal^="wk_"]):not(:has(.quiz .picked)) :is(.wk_solution,.say>*,.say+.bar){display:none}
+article:has(.quiz[data-reveal^="wk_"]):not(:has(.quiz .picked)) .say::after{content:"完成标准图表中的练习后，可查看本例结论。"}
+article:has(.quiz[data-reveal^="wk_"] .picked) .wk_before{display:none}
+article:not(:has(.quiz .picked)) .fb:has(>.wk_before+.wk_solution)>.figtool{display:none}
+@media(max-width:700px){
+  .chart[data-chart^="wk_"] .cscroll>svg{width:880px;height:300px}
+  .wk_choice{min-height:44px}
+}

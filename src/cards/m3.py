@@ -137,11 +137,16 @@ def daily_chart(pollutant, name):
     body = p.grid(range(0, step * 5 + 1, step)) + label(p.left, 19, f"{name} · {LABELS[pollutant]}{unit}")
     for j, key in enumerate(("fc", "obs")):
         body += model_line(p, j, [r[key] for r in rows])
+    dates, readings = [], []
     for i, r in enumerate(rows):
         stamp = daylab(r["date"])
         body += label(p.x(i), p.height - 15, stamp, "middle")
-        body += p.hit(i, f"{stamp}　{name}预报 {number(r['fc'])}{unit}，实况 {number(r['obs'])}{unit}")
-    return mo_chart(f"mo_m3_daily_{pollutant}", p, name + "逐日预报与实况", body,
+        dates.append(stamp)
+        readings.append([number(r["fc"]), number(r["obs"])])
+    body += p.strip(0, len(rows), "transparent", attrs=f"class='stripe-hit' data-row='0' data-count='{len(rows)}'")
+    payload = dict(times=dates, formats=[f"{name}预报 {{}}{unit}，实况 {{}}{unit}"],
+                   details=[], rows=[["", readings, [0]*len(rows), []]])
+    return mo_chart(f"mo_m3_daily_{pollutant}", p, name + "逐日预报与实况", body, readings=payload,
                     names=["预报", "实况"], model_keys=True, mobile_axis=f"纵轴为 {LABELS[pollutant]}{unit}。")
 
 

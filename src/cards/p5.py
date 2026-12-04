@@ -240,8 +240,8 @@ def first_chart(result, key):
 
     def cell(i, v):
         if v is None:
-            return "var(--line2)", "缺测"
-        return ("#b9764e" if v > 250 else "#e1e7de"), f"PM10 {v:g} μg/m³"
+            return "var(--line2)", "缺测", None
+        return ("#b9764e" if v > 250 else "#e1e7de"), "PM10 {} μg/m³", f"{v:g}"
 
     return charts.pr_stripes(key, times, series, "各市首次超过 250 μg/m³ 的先后", cell=cell, decorate=marks,
                              grade=False, axis="棕色为 PM10 >250 μg/m³，竖线标首次越线，按首次越线先后排序。")
@@ -251,7 +251,10 @@ def dust_exercise():
     spikes, raw, cleaned = SAMPLE_COMPARISON
     choices, verdicts = [], []
     for key, title, result in [("raw", "保留尖峰", raw), ("clean", "剔除尖峰", cleaned)]:
-        choices.append((title, dust_chart(result, "pr_p5_"+key, spikes) + "<h4>各市首次越线先后</h4>" +
+        if key == "clean" and not spikes:
+            choices.append((title, choices[0][1]))
+        else:
+            choices.append((title, dust_chart(result, "pr_p5_"+key, spikes) + "<h4>各市首次越线先后</h4>" +
                         first_chart(result, "pr_p5_first_"+key)))
         verdicts.append([title, *["满足" if v else "未满足" for v in (result["evidence"][k] for k in ("surge", "low_ratio", "upstream_first", "windy_dry"))],
                          f"{result['count']} 条", result["judgement"]])

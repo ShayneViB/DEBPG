@@ -92,8 +92,8 @@ def release_chart(role):
     def cell(i, v):
         section = "实况" if i < len(obs) else "预报"
         if v is None:
-            return "var(--line2)", section + "数据空档"
-        return ("#c48b65" if v > limit else "#b5cabb"), f"{section} {measure} {charts.number(v, 2)}{unit}"
+            return "var(--line2)", section + "数据空档", None
+        return ("#c48b65" if v > limit else "#b5cabb"), f"{section} {measure} {{}}{unit}", charts.number(v, 2)
 
     first_model = next(iter(models))
     def marks(plot, name, values, top, bottom):

@@ -1,3 +1,18 @@
+// 角色共用的图表在文档内只存一份，交互状态仍各自独立。
+for (const slot of document.querySelectorAll('template[data-figure-copy]')) {
+  const copy = document.getElementById(slot.dataset.figureCopy).cloneNode(true);
+  copy.removeAttribute('id');
+  // SVG 的片段引用在整个页面按 ID 解析。副本引用自己的遮罩，包括另一身份隐藏时。
+  for (const mask of copy.querySelectorAll('mask[id]')) {
+    const id = mask.id;
+    mask.id = id + '-' + slot.closest('section').classList.value.replaceAll(' ', '-');
+    for (const group of copy.querySelectorAll(`[mask="url(#${id})"]`)) {
+      group.setAttribute('mask', 'url(#' + mask.id + ')');
+    }
+  }
+  slot.replaceWith(copy);
+}
+
 // ---------- 本地记录：身份、每张卡读到哪里。读写失败（隐私模式等）时不影响使用 ----------
 const E = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const store = {
@@ -322,6 +337,10 @@ document.addEventListener('click', e => {
         target.classList.add('revealed');
         const selection = target.querySelector('.hit.selected');
         if (selection) readout(selection);
+        for (const chart of target.querySelectorAll('.chart')) {
+          const selected = stripeSelections.get(chart);
+          if (selected) showStripe(chart, selected.hit, selected.index);
+        }
       }
       const sc = fig.querySelector('.cscroll');
       const mark = sc && (sc.querySelector('.reveal[data-focus]') || sc.querySelector('.reveal'));
@@ -358,6 +377,9 @@ document.querySelectorAll('article').forEach(art => art.querySelectorAll('ul.tic
   const v = store.get('ticks:' + art.dataset.route + ':' + k, []); [...ul.children].forEach((li, i) => li.classList.toggle('done', !!v[i]));
 }));
 
+const stripeSelections = new WeakMap();
+const stripeData = new WeakMap();
+
 function readout(h) {
   const chart = h.closest('.chart'), fig = chart.closest('figure');
   chart.querySelector('.readout').textContent = h.dataset.tip + (fig.classList.contains('revealed') ? h.dataset.after || '' : '');
@@ -365,16 +387,20 @@ function readout(h) {
   chart.querySelector('.hit.selected')?.classList.remove('selected');
   h.classList.add('selected');
   const box = h.getBBox(), svg = h.ownerSVGElement;
+  drawCursor(svg, box.x + box.width / 2, box.y, box.height);
+}
+
+function drawCursor(svg, x, y, height) {
   let line = svg.querySelector('.time-cursor');
   if (!line) {
     line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
     line.setAttribute('class', 'time-cursor');
     svg.append(line);
   }
-  line.setAttribute('x1', box.x + box.width / 2);
-  line.setAttribute('x2', box.x + box.width / 2);
-  line.setAttribute('y1', box.y);
-  line.setAttribute('y2', box.y + box.height);
+  line.setAttribute('x1', x);
+  line.setAttribute('x2', x);
+  line.setAttribute('y1', y);
+  line.setAttribute('y2', y + height);
 }
 
 // 整个图区都可以点选。热力带先按纵坐标选城市，再按横坐标取最近时刻。
@@ -505,14 +531,64 @@ document.addEventListener('change', event => {
   }
 });
 
+// 每条色带只保留一个热区，读数与光标共用同一个小时下标。
+function showStripe(chart, hit, index) {
+  if (!stripeData.has(chart)) {
+    stripeData.set(chart, JSON.parse(chart.querySelector('.stripe-data').textContent));
+  }
+  const data = stripeData.get(chart);
+  const [name, values, kinds, notes] = data.rows[Number(hit.dataset.row)];
+  index = Math.max(0, Math.min(values.length - 1, index));
+  const fields = [].concat(values[index]);
+  let field = 0;
+  const reading = data.formats[kinds[index]].replace(/\{\}/g, () => fields[field++]);
+  const after = chart.closest('figure').classList.contains('revealed') && notes.length
+    ? data.details[notes[index]] : '';
+  chart.querySelector('.readout').textContent = [data.times[index], name, reading].filter(Boolean).join('　') + after;
+  stripeSelections.set(chart, {hit, index});
+  const b = hit.getBBox();
+  drawCursor(hit.ownerSVGElement, b.x + (index + .5) * b.width / values.length, b.y, b.height);
+}
+
+function pickStripe(chart, hit, point) {
+  const box = hit.getBBox();
+  const count = Number(hit.dataset.count);
+  showStripe(chart, hit, Math.floor((point.x - box.x) * count / box.width));
+}
+
+document.addEventListener('mousemove', event => {
+  const hit = event.target.closest('.stripe-hit');
+  if (!hit || matchMedia('(hover: none)').matches) return;
+  const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(hit.ownerSVGElement.getScreenCTM().inverse());
+  pickStripe(hit.closest('.chart'), hit, point);
+});
+
 // 行被隐藏后，触摸选点和逐小时步进仅在仍显示的行内进行。
 document.addEventListener('click', event => {
-  const chart = event.target.closest('.chart[data-chart^="pr_"]');
-  if (!chart) return;
+  const chart = event.target.closest('.chart');
+  if (!chart || !(chart.dataset.chart.startsWith('pr_') || chart.querySelector('.stripe-data'))) return;
   const step = event.target.closest('.hour-step button');
   const svg = chart.querySelector('.cscroll > svg');
   if (!step && !svg.contains(event.target)) return;
   event.stopImmediatePropagation();
+  if (chart.querySelector('.stripe-data')) {
+    const rows = [...svg.querySelectorAll('.stripe-hit')].filter(hit => !hit.closest('.off'));
+    if (!rows.length) return;
+    if (step) {
+      const selected = stripeSelections.get(chart);
+      const current = selected && rows.includes(selected.hit) ? selected : {hit: rows[0], index: 0};
+      showStripe(chart, current.hit, current.index + Number(step.dataset.step));
+      svg.querySelector('.time-cursor').scrollIntoView({block:'nearest', inline:'nearest', behavior:'instant'});
+    } else {
+      const pt = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+      const distance = row => {
+        const box = row.getBBox();
+        return Math.max(0, box.y - pt.y, pt.y - box.y - box.height);
+      };
+      pickStripe(chart, rows.reduce((a,b) => distance(a) <= distance(b) ? a : b), pt);
+    }
+    return;
+  }
   const target = event.target.closest('.hit');
   if (target && !target.closest('.off')) {
     readout(target);

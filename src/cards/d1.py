@@ -203,18 +203,8 @@ def calm_quiz():
 
 def city_chart():
     plot = charts.Plot(len(HOURS), 1, height=58 + 27*len(NEAR), left=84, right=30, top=12, bottom=46)
-    s = ""
-    for j, (city, series) in enumerate(NEAR.items()):
-        top = plot.top + 27*j
-        s += charts.label(plot.left-8, top+17, city, "end")
-        for i, v in enumerate(series):
-            color = lv(v)[3] if v is not None else "var(--line2)"
-            s += plot.strip(i, i+1, color, top=top, bottom=top+24)
-            tip = f"{stamp(HOURS[i]['time'])}　{city}　" + (f"AQI {v}（{lv(v)[1]}）" if v is not None else "缺测")
-            s += plot.hit(i, tip, top=top, bottom=top+24)
-    for i in range(0, len(HOURS), 8):
-        s += charts.label(plot.x(i), plot.y(0)+20, stamp(HOURS[i]["time"]), "middle")
-    return charts.chart("d1-cities", plot, "多城市逐小时 AQI 国标色带", s, grade_legend=True)
+    return charts.pr_stripes("d1-cities", [r["time"] for r in HOURS], NEAR,
+                             "多城市逐小时 AQI 国标色带", axis="", plot=plot)
 
 
 def figs():

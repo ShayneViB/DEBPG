@@ -8,6 +8,7 @@ from xml.etree import ElementTree as ET
 from pipeline import compute as c
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from chart_readings import reading_rows
 import charts
 from cards import p2, p3, p4, p5
 from test_charts import correct, svg_body
@@ -18,9 +19,9 @@ class ProcessCharts(unittest.TestCase):
         times = ["2054010100", "2054010101"]
         html = charts.pr_stripes("pr_probe", times, {"某城": [150, None]}, "实况", axis="AQI")
         root = svg_body(html)
-        hits = root.findall(".//rect[@class='hit']")
-        self.assertEqual([h.get("data-tip") for h in hits], ["1/1 00 时　某城　AQI 150（轻度污染）", "1/1 01 时　某城　缺测"])
-        self.assertEqual(root.find(".//g/rect").get("fill"), charts.lv(150)[3])
+        hits, = reading_rows(html)
+        self.assertEqual([tip for tip, _ in hits], ["1/1 00 时　某城　AQI 150（轻度污染）", "1/1 01 时　某城　缺测"])
+        self.assertEqual(root.find(".//g[@mask]/rect").get("fill"), charts.lv(150)[3])
         self.assertIn("fixed-rows", html)
 
     def test_p2_spans_and_quiz(self):
@@ -53,7 +54,7 @@ class ProcessCharts(unittest.TestCase):
             quiz = markup[markup.index("<div class='quiz'"):]
             self.assertEqual(correct(quiz), "能" if first_rebound["release"] else "不能")
             self.assertIn("×", markup)
-            self.assertIn("反弹", next(h.get("data-after") for h in svg_body(markup).iter("rect") if "反弹" in h.get("data-after", "")))
+            self.assertIn("反弹", next(after for row in reading_rows(markup) for _, after in row if "反弹" in after))
 
     def test_p3_gap_is_never_counted(self):
         data = p3.DATA["timeline"]["city"]

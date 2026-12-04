@@ -45,7 +45,7 @@ def sec(n, title, q, inner, cls="", next_title=None):
 
 DRAFT_NOTICE = ("初稿说明", "本卡内容为初稿，尚未经预报业务专家审核。标有“示意数据”的图表只演示版式；标有“真实样例数据”的图表使用独立的标准样例包；标有“真实业务数据（已脱敏）”的图表保留业务观测、预报和评估结果；地名使用代号，所有样例日期使用平移后的时间轴。")
 
-def steps_for(cid, c, role):
+def steps_for(cid, c, role, share=None):
     """一种身份看到的五步正文，返回 5 段 HTML。"""
     c = for_role(c, role)
     deliver = c.get("deliver_html") or "<div class='three'>%s</div>" % "".join("<div class='box'><h4>%s</h4><div class='big'>%s</div><span class='note'>%s</span></div>" % d for d in c["deliverables"])
@@ -54,8 +54,13 @@ def steps_for(cid, c, role):
         n, "<br><span class='note'>%s</span>" % sub if sub else "", use, "must" if must else "opt", "必选" if must else "佐证", have) for n, sub, use, must, have in c["data"])
     s2 = "<div class='scroll'><table class='t'><tr><th>数据</th><th>用来做什么</th><th>必选</th><th>您是否具备</th></tr>%s</table></div>%s<h3>交给 AI 的标准数据包</h3>%s" % (
         rows, "<p class='note'>%s</p>" % c["data_note"] if c.get("data_note") else "", c["pack"])
-    figs = c["figs"](role) if inspect.signature(c["figs"]).parameters else c["figs"]()
-    s3 = "".join(figs) + "<h3>画法与判定规范</h3><div class='rules'>%s</div><h3>常见错误</h3>%s" % ("".join("<div class='rule'><b>%s</b>%s</div>" % r for r in c["rules"]), ul(c["mistakes"]))
+    render = c["figs"]
+    params = inspect.signature(render).parameters
+    if "share" in params and share:
+        figs = render(role, share=share)
+    else:
+        figs = render(role) if params else render()
+    s3 = (figs, "<h3>画法与判定规范</h3><div class='rules'>%s</div><h3>常见错误</h3>%s" % ("".join("<div class='rule'><b>%s</b>%s</div>" % r for r in c["rules"]), ul(c["mistakes"])))
     pid = "prompt-%s-%s" % (cid, role)
     s4 = "<pre id='%s'>%s</pre><div class='bar'><button class='copy' type='button' data-for='%s'>复制提示词</button><span class='note'>提示词不依赖任何特定模型，判定条件已写在里面。</span></div><h3>AI 应当给出的结果</h3><div class='say'>%s</div><h3>必须人工复核的事项</h3>%s" % (
         pid, E(c["prompt"]), pid, c["expect"], ul(c["checks"], "check tick") + "<p class='note'>逐条核对后点一下打勾，勾选状态只保存在本机浏览器。</p>")
@@ -68,6 +73,25 @@ def steps_for(cid, c, role):
         ROLE_NAME[role], c["say"], c.get("s5_after", ""), qid, qid, qa)
     return [s1, s2, s3, s4, s5]
 
+def figure_variants(cid, steps):
+    """共用图只随页面发送一次。按原顺序还原两份独立交互状态。"""
+    sections = {r: "".join(figs) + rules for r, (figs, rules) in steps.items()}
+    if len(set(sections.values())) == 1:
+        return sections
+    shared = {}
+    for role, (figs, rules) in steps.items():
+        rendered = []
+        for i, figure in enumerate(figs):
+            if figure in shared:
+                rendered.append(f"<template data-figure-copy='{shared[figure]}'></template>")
+            else:
+                key = f"fig-{cid}-{role}-{i}"
+                shared[figure] = key
+                rendered.append(figure.replace("<figure>", f"<figure id='{key}'>", 1))
+        sections[role] = "".join(rendered) + rules
+    return sections
+
+
 def card_body(cid, c):
     if c["status"] == "待写":
         plan = "".join("<div class='rule'><b>%s</b>%s</div>" % tuple(p) for p in c["plan"])
@@ -76,12 +100,23 @@ def card_body(cid, c):
         return ("<div class='notice'><b>本卡待写</b>下面是规划的内容和依据材料，五步正文写完后替换。</div>" +
                 sec(1, "指令与意图", "领导到底要什么", s1, next_title="计划内容") + sec(2, "计划内容", "这张卡要写什么", s2, next_title=""))
     roles = [r for r in LEVELS if in_role(c, r)]
-    per = {r: steps_for(cid, c, r) for r in roles}
+    fragments = {}
+
+    def share(markup):
+        if markup in fragments:
+            return f"<template data-figure-copy='{fragments[markup]}'></template>"
+        key = f"part-{cid}-{len(fragments)}"
+        fragments[markup] = key
+        return f"<div id='{key}'>{markup}</div>"
+
+    per = {r: steps_for(cid, c, r, share) for r in roles}
     heads = [("指令与意图", "领导到底要什么"), ("必用数据", "先看有没有，再决定能做到哪一步"), ("标准图表", "按规范出图出表"),
              ("AI 研判", "把数据包和下面这段话一起交给任意一个大模型"), ("交付话术", "怎么向领导交差")]
     out = "<div class='notice'><b>%s</b>%s</div>" % c.get("notice", DRAFT_NOTICE)
     for i, (t, q) in enumerate(heads):
         htmls = {r: per[r][i] for r in roles}
+        if i == 2:
+            htmls = figure_variants(cid, htmls)
         if len(set(htmls.values())) == 1:
             out += sec(i + 1, t, q, htmls[roles[0]])
         else:

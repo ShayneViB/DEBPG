@@ -7,6 +7,7 @@ from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
+from chart_readings import check_stripe
 from browser_charts import QuietHandler, ROOT, shot
 
 
@@ -17,24 +18,32 @@ def check_chart(chart, width):
         assert 285 <= svg.bounding_box()["height"] <= 305
         assert chart.locator(".mobile-axis").is_visible()
         assert chart.locator(".cscroll").evaluate("el => el.scrollWidth > el.clientWidth")
-    hits = svg.locator(".hit")
-    hit = hits.first if chart.get_attribute("data-chart") == "pr_p4_source" else hits.last
-    hit.evaluate("h => h.scrollIntoView({block:'center', inline:'center', behavior:'instant'})")
-    box = hit.bounding_box()
-    x, y = box["x"] + box["width"]/2, box["y"] + box["height"]/2
-    if width == 375:
-        chart.page.touchscreen.tap(x, y)
+    stripes = svg.locator(".stripe-hit")
+    if stripes.count():
+        expected = check_stripe(chart,width,stripes.count()-1,1)
     else:
-        chart.page.mouse.move(x, y)
-    expect(chart.locator(".readout")).to_have_text(hit.get_attribute("data-tip"))
+        hits = svg.locator(".hit")
+        hit = hits.first if chart.get_attribute("data-chart") == "pr_p4_source" else hits.last
+        hit.evaluate("h => h.scrollIntoView({block:'center', inline:'center', behavior:'instant'})")
+        box = hit.bounding_box()
+        x, y = box["x"] + box["width"]/2, box["y"] + box["height"]/2
+        if width == 375:
+            chart.page.touchscreen.tap(x, y)
+        else:
+            chart.page.mouse.move(x, y)
+        expect(chart.locator(".readout")).to_have_text(hit.get_attribute("data-tip"))
+        expected = hit.get_attribute("data-tip")
     button = chart.locator("button.lg").first
     button.click()
     assert button.get_attribute("aria-pressed") == "false"
     assert svg.locator(".off").count()
     if width == 375 and chart.locator(".hour-step").count():
         chart.locator('.hour-step [data-step="-1"]').tap()
-        assert chart.locator(".readout").inner_text() != hit.get_attribute("data-tip")
-        assert svg.locator(".hit.selected").evaluate("el => !el.closest('.off')")
+        assert chart.locator(".readout").inner_text() != expected
+        if stripes.count():
+            assert chart.evaluate("c=>!stripeSelections.get(c).hit.closest('.off')")
+        else:
+            assert svg.locator(".hit.selected").evaluate("el => !el.closest('.off')")
     button.click()
     chart.locator(".cscroll").evaluate("e => { e.scrollLeft = 0; }")
 

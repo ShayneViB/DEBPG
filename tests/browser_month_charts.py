@@ -6,6 +6,7 @@ from pathlib import Path
 from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
+from chart_readings import check_stripe
 from browser_charts import QuietHandler, ROOT, shot
 
 sys.path.insert(0, str(ROOT))
@@ -48,6 +49,9 @@ def chart_check(chart, width):
         assert line.is_hidden()
         legend.click()
         assert line.is_visible()
+    if svg.locator(".stripe-hit").count():
+        check_stripe(chart,width)
+        return
     hits = svg.locator(".hit")
     hit = hits.nth(hits.count() // 2)
     hit.evaluate("""async e => {

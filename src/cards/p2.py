@@ -96,8 +96,8 @@ def timeline(method):
 
     def cell(i, value):
         if value is None:
-            return "var(--line2)", "24 小时滑动窗口未满" if method == "city" and i < 23 else "缺测"
-        return lv(value)[3], f"AQI {value}（{lv(value)[1]}）"
+            return "var(--line2)", "24 小时滑动窗口未满" if method == "city" and i < 23 else "缺测", None
+        return lv(value)[3], f"AQI {{}}（{lv(value)[1]}）", value
 
     def after(name, i):
         details = [f">{v} 最长段 {run[1]-run[0]} 小时" for v, run in spans[name].items() if run and run[0] <= i < run[1]]
@@ -132,7 +132,7 @@ def threshold_quiz():
                        f"{name} 最长连续 {duration} 小时，{options[rank]}。这里只核对这一项。")
 
 
-def figs(role=None):
+def figs(role=None, share=lambda markup: markup):
     city = role == "city"
     note = "2054 年 1 月 22 日 20 时起报，取 1 月 23 至 29 日。"
     if city:
@@ -149,8 +149,8 @@ def figs(role=None):
             names = [n for n, r in RESULT[role]["models"].items() if r["level"] == color]
             rows.append(f"<tr><td>{color}</td><td>{condition}</td><td>{'、'.join(names) or '无'}</td></tr>")
         body += gtable(["级别", "市预案连续小时条件", "最高判为该级的模式"], rows)
-    compare = charts.pr_switch("逐小时 AQI 口径", [("24 小时滑动平均", timeline("city")),
-                                             ("1 小时浓度", timeline("hour1"))])
+    compare = share(charts.pr_switch("逐小时 AQI 口径", [
+        ("24 小时滑动平均", timeline("city")), ("1 小时浓度", timeline("hour1"))]))
     result_note = hour1_comparison() if city else ""
     body = compare + threshold_quiz() + "<div class='pr_answer'>" + body + result_note + "</div>"
     note += (" 图中按地市 AQI 门槛作对照，正式口径待样板城市监测站确认。"

@@ -7,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from cards import m1, m2, m3
+from chart_readings import reading_rows
 from charts import number
 from common import daylab
 from pipeline import compute
@@ -92,7 +93,7 @@ class MonthCharts(unittest.TestCase):
                     self.assertIn(number(metrics[key], 2), tip)
                     self.assertNotIn("主参考", tip)
                     self.assertEqual(bool(after), name in computed["reference"][p])
-                series = Markup(m3.daily_chart(p, name)).hits
+                series, = reading_rows(m3.daily_chart(p, name))
                 rows = sorted((r for r in m3.DATA["rows"] if r["model"] == name and r["pollutant"] == p),
                               key=lambda row: row["date"])
                 self.assertEqual(len(series), len(rows))

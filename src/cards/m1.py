@@ -1,5 +1,11 @@
 """指令卡 M1：这个月（今年）目标能不能完成？还有几次过程？"""
+from datetime import date, timedelta
+from itertools import accumulate
+from math import ceil
+
+from charts import Plot, label, mo_chart, mo_select, model_line, number, quiz
 from common import daylab, fig, gtable, load
+from pipeline.compute import rnd
 
 DATA = load("sample_m1.json")
 R = DATA["result"]
@@ -31,12 +37,62 @@ def table(headers, rows):
                             for row in rows])
 
 
+def annual_curve(detail):
+    observed = DATA["observed"]
+    n = len(observed)
+    dates = [date.fromisoformat(row["date"]) for row in observed]
+    last = dates[-1]
+    dates += [last + timedelta(days=i) for i in range(1, R["n2"] + 1)]
+    averages = [total / i for i, total in enumerate(accumulate(row["pm25"] for row in observed), 1)]
+    scenarios = {name: [(R["sum"] + i * s["remaining_mean"]) / (n + i) for i in range(R["n2"] + 1)]
+                 for name, s in SCENARIOS.items()}
+    start = n - 1 if detail else 0
+    ticks = 1 if detail else 20
+    low = int(min(averages[-1], TARGET)) - 1 if detail else 0
+    peak = max(TARGET, *(max(values) for values in scenarios.values()), max(averages[start:]))
+    high = ticks * ceil(peak / ticks)
+    p = Plot(len(dates) - start, high - low)
+    body = label(p.left, 19, "PM2.5 累计均值（μg/m³）")
+    for tick in range(low, high + 1, ticks):
+        y = p.y(tick - low)
+        body += f"<line x1='{p.left}' x2='{p.width-p.right}' y1='{y:.1f}' y2='{y:.1f}' stroke='var(--line2)'/>"
+        body += label(p.left - 8, y + 4, tick, "end")
+    body += p.line([TARGET - low] * p.count, stroke="var(--ink)", dash="5 4")
+    body += label(p.left + 5, p.y(TARGET - low) - 5, f"目标 {TARGET}")
+    body += model_line(p, 0, [v - low for v in averages[start:]])
+    for i, values in enumerate(scenarios.values(), 1):
+        body += model_line(p, i, [v - low for v in values], n - 1 - start)
+    for i, d in enumerate(dates[start:], start):
+        stamp = daylab(d.isoformat())
+        if (detail and (i == start or d.day % 5 == 0)) or (not detail and d.day == 1):
+            body += label(p.x(i - start), p.height - 14, stamp, "middle")
+        if i < n:
+            tip = f"{stamp}　实况日均 {observed[i]['pm25']:g}，累计均值 {averages[i]:.2f} μg/m³"
+        else:
+            tip = stamp + "　累计均值　" + "，".join(
+                f"{name} {v[i - n + 1]:.2f}" for name, v in scenarios.items()) + " μg/m³"
+        body += p.hit(i - start, tip)
+    return mo_chart("mo_m1_detail" if detail else "mo_m1_year", p, "年内 PM2.5 累计均值", body,
+                    names=["实况", *scenarios], model_keys=True,
+                    mobile_axis=f"纵轴为累计均值（μg/m³），虚线为年均目标 {TARGET} μg/m³。")
+
+
+def budget_exercise():
+    cap = R["cap"]
+    candidates = sorted({cap, TARGET, rnd(R["observed_mean"]), rnd(R["F"])})
+    fact = (f"（{TARGET} × {R['N']} − {R['sum']:g}）÷ {R['n2']} = "
+            f"{(TARGET * R['N'] - R['sum']) / R['n2']:.2f} μg/m³，上限按整数展示约 {cap:g} μg/m³。")
+    return quiz("mo_m1", f"已过 {R['n1']} 天实况合计 {R['sum']:g}，全年 {R['N']} 天的年均目标为 "
+                f"{TARGET} μg/m³。按目标允许的剩余总量除以剩余天数，剩余日均上限约是多少（取整）？",
+                [(f"{v:g} μg/m³", v == cap, "请核对剩余时段允许的总量和天数。") for v in candidates], fact)
+
+
 def figs():
     budget = table(["目标倒推", "样板城市 PM2.5（μg/m³）"], [
         ("全年目标", f"{R['N']} 天，年均 ≤ {TARGET}"),
         ("1/1 至 12/1 实况", f"{R['n1']} 天，合计 {R['sum']:g}，均值 {R['observed_mean']:.2f}"),
         ("去年已过同期", f"均值 {R['previous_elapsed_mean']:.2f}，今年同比{change(R['observed_change_pct'])}"),
-        (f"剩余 {R['n2']} 天日均上限", f"<b>{R['cap']:g}</b>（按整数展示），近三年同期均值 {DATA['typical_remaining']:.2f}"),
+        (f"剩余 {R['n2']} 天日均上限", f"<span class='mo_gated'><b>{R['cap']:g}</b>（按整数展示）</span>，近三年同期均值 {DATA['typical_remaining']:.2f}"),
         ("2053 年全年均值", f"{R['baseline']:.2f}（全年情景同比基准）")])
     scenarios = table(["情景", "剩余均值", "全年均值", "全年同比", "目标判断"], [
         (name, f"{v['remaining_mean']:.2f}", f"{v['mean']:.2f}", change(v["change_pct"]),
@@ -48,7 +104,18 @@ def figs():
         (window(later[0]["date"], later[-1]["date"]), f"仍有 {later[0]['models']} 个模式，逐日取中位数",
          f"中旬需跟踪过程发展。中位数范围 {min(d['pm25'] for d in later):g}–{max(d['pm25'] for d in later):g}，单模式最高 {max(d['upper'] for d in later):g}。"),
         ("12/17–12/31", REFERENCE, "用于估算全年均值。这 15 天的过程次数和日期待预报更新。")])
-    return [fig("图表一　目标倒推表", R["judgement"], "交付件", budget + scenarios, NOTE, out=True, sample=True),
+    views = mo_select("查看时段", "period", [("year", "全年"), ("detail", "放大剩余时段")])
+    views += "<div data-mo-period='year'>" + annual_curve(False) + "</div>"
+    views += "<div data-mo-period='detail' hidden>" + annual_curve(True) + "</div>"
+    slider = (f"<div class='mo_slider' data-mo-preview='截至 12/1，已过 {R['n1']} 天实况均值为 "
+              f"{R['observed_mean']:.2f} μg/m³。剩余 {R['n2']} 天需逐日跟踪。完成练习可查看目标倒推结果。'>"
+              "<label>剩余日均（μg/m³） <input type='range' min='0' "
+              f"max='{ceil(max(s['remaining_mean'] for s in SCENARIOS.values()) / 10) * 10}' step='0.1' "
+              f"value='{number(R['F'])}' data-total='{R['sum']}' data-elapsed='{R['n1']}' "
+              f"data-days='{R['n2']}' data-target='{TARGET}'></label><output></output></div>")
+    return [fig("图表一　年内累计均值与目标倒推", R["judgement"], "交付件",
+                views + slider + budget_exercise() + budget + scenarios,
+                NOTE + "实况段按日累算。情景段假定每天取该情景的剩余均值。滑块按未修约年均值判断达标。", out=True, sample=True),
             fig("图表二　分段展望", "过程按日均 PM2.5 高于 60 识别", "交付件", outlook, NOTE, out=True, sample=True)]
 
 
@@ -73,7 +140,7 @@ CARD = dict(
     lead="先算出剩余时段允许的 PM2.5 均值，再看各预报情景能否达到目标。",
     deliver="目标倒推表、分段展望、一段说明",
     data_use=["延伸期预报", "天气分型", "空气质量实况", "历史同期实况", "多模式空气质量预报"],
-    chart_use=["目标倒推表", "分段展望条带"],
+    chart_use=["年内累计均值与目标线", "目标倒推表", "分段展望"],
     internal="要素产品清单延伸期预报、天气分型产品；历史同期数据见数据资产清单。依据之一：中国环境监测总站《污染形势回顾交流》（区域业务交流材料）。",
     says=["这个月的目标还能不能完成？", "到月底还有几次过程？", "年底的指标还能不能完成？"],
     wants=["剩余时段大概有几次过程，各在什么时候。", "时段均值预计是多少，同比是升是降。", "要完成目标，剩下的日子平均不能超过多少。"],
@@ -107,7 +174,7 @@ CARD = dict(
     say_prov=f"<p>{BRIEF}建议指导样板城市逐日跟踪余量。</p>",
     qa=[("能确定下旬有几次过程吗？", "目前预报到 12 月 16 日。后续只有历史同期参考，待延伸期预报接入后再研判。", "分段展望"),
         ("是天气原因还是排放原因？", "仅凭实况与情景均值无法归因，需补充气象和源解析资料。", "天气分型频率"),
-        ("剩余时段需要控制到多少？", f"剩余日均上限约 {R['cap']:g} μg/m³，随每日实况滚动重算。", "目标倒推表")],
+        ("剩余时段需要控制到多少？", f"<span class='mo_gated'>剩余日均上限约 {R['cap']:g} μg/m³，随每日实况滚动重算。</span>", "目标倒推表")],
     skill_in="本期及去年同期逐日 PM2.5，目标、时段、截至日，逐日预报或模式小时值，预报覆盖以后的近三年同日实况。",
     skill_out="剩余日均上限、三种情景的均值与是否完成、已过及全期同比、预报覆盖期过程、替代日期和管理建议、必须人工复核的事项。",
 )

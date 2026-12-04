@@ -10,9 +10,11 @@ from functools import lru_cache
 from pathlib import Path
 
 if __package__:
+    from . import sample_obs
     from . import sample_input
     from . import compute as c
 else:
+    import sample_obs
     import sample_input
     import compute as c
 
@@ -102,7 +104,20 @@ def archive_w1(folder, start, end):
         rows.append(dict(date=target, **r, model_med=summary["median"]))
     if len(rows) != 7:
         raise ValueError(f"{start} 至 {end} 的一周记录不全")
-    return c.w1(rows)
+    result = c.w1(rows)
+    times = list(sample_obs.hours(start + " 00", end + " 23"))
+    hourly = sample_obs.met(folder, times)
+    fields = {"wind": "windspeed_10m_1h", "rh": "hum_2m_1h", "rain": "rain_1h"}
+    result["weather"] = {}
+    for row in rows:
+        day = row["date"]
+        weather = {}
+        for key, field in fields.items():
+            values = [sample_obs.value(hourly.get(t, {}), field, optional=True)
+                      for t in times if t.startswith(day)]
+            weather[key] = c.w3_hourly_stat(values, precipitation=key == "rain")
+        result["weather"][day] = weather
+    return result
 
 
 def archive_m2(folder, start="2054-01-01", end="2054-01-31"):

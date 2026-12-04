@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """指令卡 W3：未来十天天气帮不帮忙？冷空气、降水哪天到？（每周会商第 3 页）"""
-from common import fig, gtable, load
+from common import daylab, fig, gtable, load
 from pipeline.compute import rnd
 
 WX = load("sample_w3.json")
@@ -90,7 +90,7 @@ ELEMENTS = [  # (要素, 必出或可选, 看什么, 不利信号, 有利信号,
     ("海平面气压场", "必出", "高低压位置、等压线疏密", "高压后部、均压场，等压线稀疏", "冷高压南下，等压线密集",
      "14-15日和23日，气压场较弱，扩散条件较差。其余时段多冷空气活动，扩散条件较好。", "省站"),
     ("24 小时变温", "必出", "冷暖平流、冷空气到达时间", "持续正变温", "明显负变温", "未来十天，16日，18日有明显降温过程，22日有弱降温过程。", "样板城市"),
-    ("2 米相对湿度 + 风场", "必出", "高湿区范围、辐合线、地面风向", "本地湿度高于 70% 且降水小于 1 mm；另看风场辐合", "湿度下降，风向一致且风速大",
+    ("2 米相对湿度 + 风场", "必出", "高湿区范围、辐合线、地面风向", "本地湿度高于 70 % 且降水小于 1 mm；另看风场辐合", "湿度下降，风向一致且风速大",
      "湿度较大的时段为：13-17日凌晨，湿度较小时段，18-22日。", "样板城市"),
     ("24 小时降水", "必出", "降水时段和量级", "弱降水（增湿）", "明显降水（湿清除）", "15-17日，全省大部地区出现降水过程，其中16日湿清除条件较好。", "省站"),
     ("云量（总云量或低云量）", "必出", "云系与降水、辐射降温", "晴空少云、夜间辐射降温形成逆温", "云系过境、冷空气后云量减少",
@@ -132,7 +132,7 @@ def figs():
     fc, obs = WX["forecast"]["days"], WX["observed"]["days"]
     by_date = {r["date"]:r for r in fc}
     keys = ("temp_c", "wind_dir", "wind_ms", "rh_pct", "pblh_m", "precip_mm", "dt24_c", "cloud_pct")
-    daily = [[r["date"][5:], *(fmt(r,k) for k in keys), r["system"] if r["grade"] != "缺报" else "—",
+    daily = [[daylab(r["date"]), *(fmt(r,k) for k in keys), r["system"] if r["grade"] != "缺报" else "—",
               f'{r["bad"]} / {r["good"]}' if r["grade"] != "缺报" else "—",
               " ".join(filter(None,(r["grade"],r["mark"])))] for r in fc]
     nodes = []
@@ -142,9 +142,9 @@ def figs():
             history = " / ".join("缺测" if v is None else f"{v:.2f}" for v in n["rain_history"]) + " mm"
         else:
             history = " / ".join({True:"有",False:"无",None:"缺报"}[v] for v in n["history"])
-        nodes.append([r["date"][5:], n["event"], fmt(r,"wind_ms"), fmt(r,"precip_mm"),
+        nodes.append([daylab(r["date"]), n["event"], fmt(r,"wind_ms"), fmt(r,"precip_mm"),
                       r["grade"], history])
-    comparisons = [[f["date"][5:],
+    comparisons = [[daylab(f["date"]),
                     *(fmt(f,k)+" / "+fmt(o,k) for k in ("wind_ms","rh_pct","precip_mm","dt24_c")),
                     f["grade"]+" / "+o["grade"]] for f,o in zip(fc,obs)]
     return [
@@ -159,6 +159,6 @@ def figs():
             PERIOD+"取 22 日晚 8 点前最近的一次预报。边界层高度均缺测，26 日负降水无效。缺日或缺前一日时不计算变温；扩散阈值为经验值，待本地统计核实。",out=True,sample=True),
         fig("图表四　预报与实况对照", "每格为预报 / 实况", "复盘",
             table(["日期","风速（m/s）","湿度（%）","降水（mm）","变温（℃）","扩散暂判"], comparisons),
-            PERIOD+"实况按自然日统计 24 个整点，降水求和，风、湿、温求均值。29 日风增强和弱降水报对，但风速偏大；24 日风增强空报。25 日静稳报对，弱降水空报；26、30、31 日漏报静稳。可比的 8 天中 4 天扩散档相同。这 8 天 EC 平均高估风速 0.61 m/s、低估湿度 10.28 个百分点。遇到预报小风、暂判“一般”的日子，要留意实况湿度升高后出现静稳。实况未见日均降温达 3℃，冷空气过境仍需形势图核实。",sample=True),
+            PERIOD+"实况按自然日统计 24 个整点，降水求和，风、湿、温求均值。29 日风增强和弱降水报对，但风速偏大；24 日风增强空报。25 日静稳报对，弱降水空报；26、30、31 日漏报静稳。可比的 8 天中 4 天扩散档相同。这 8 天 EC 平均高估风速 0.61 m/s、低估湿度 10.28 个百分点。遇到预报小风、暂判“一般”的日子，要留意实况湿度升高后出现静稳。实况未见日均降温达 3 ℃，冷空气过境仍需形势图核实。",sample=True),
         fig("图表五　本地气象特征表（区域一）", "汇报气象时突出本地特点", "自用", a2_local(),
             "标“待补”的项目需用本地历史资料统计后填写。")]

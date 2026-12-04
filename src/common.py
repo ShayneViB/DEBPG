@@ -41,4 +41,11 @@ def fig(title, use, who, body, note="", out=False, demo=False, sample=False):
 def gtable(head, rows):
     return "<div class='scroll'><table class='g'><tr>%s</tr>%s</table></div>" % ("".join("<th>%s</th>" % h for h in head), "".join(rows))
 
-daylab = lambda d: "%d/%d" % (int(d[4:6]), int(d[6:8]))
+def daylab(stamp):
+    compact = stamp.replace("-", "")
+    return f"{int(compact[4:6])}/{int(compact[6:8])}"
+
+
+def hourlab(stamp):
+    compact = stamp.replace("-", "").replace(" ", "").replace("T", "")
+    return f"{daylab(compact)} {compact[8:10]} 时"

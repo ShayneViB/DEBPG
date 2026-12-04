@@ -1,5 +1,6 @@
 """指令卡 W1：上周报得准不准？"""
-from common import fig, gtable, load, lvtd
+import charts
+from common import daylab, lv, fig, gtable, load, lvtd
 from pipeline.sample_archive import MANUAL_TIMING
 
 WEEKS = load("sample_w1.json")
@@ -7,13 +8,13 @@ WEEKS = load("sample_w1.json")
 
 def summary(week):
     counts = week["counts"]
-    dates = [r["date"][5:] for r in week["days"]]
+    dates = [daylab(r["date"]) for r in week["days"]]
     worst = week["worst"]
     text = (f"{dates[0]} 至 {dates[-1]}，级别报对 {counts.get('正确', 0)} 天，"
             f"偏高 {counts.get('偏高', 0)} 天、偏低 {counts.get('偏低', 0)} 天。"
             f"首污在 {week['primary_n']} 个有效日中报对 {week['primary_correct']} 天。")
     if worst:
-        text += (f"{worst['date'][5:]} 范围偏差最大，预报 {worst['fc_lo']}–{worst['fc_hi']}，"
+        text += (f"{daylab(worst['date'])} 范围偏差最大，预报 {worst['fc_lo']}–{worst['fc_hi']}，"
                  f"实况 {worst['obs_aqi']}，实况减最近边界为 {worst['range_error']:+g}。")
     return text
 
@@ -42,7 +43,7 @@ CARD = dict(
     lead="每周会商的第一页：上周每天报的和实际出现的放在一起，逐日判对错、写原因，最后一句话总评。偏差最大的一天再往下深挖。",
     deliver="上周回顾表、一句总评；必要时附单日偏差复盘",
     data_use=["历史预报存档", "空气质量实况", "气象预报存档", "气象实况"],
-    chart_use=["上周预报与实况对照表", "归因清单"],
+    chart_use=["一周 AQI 与气象要素条带", "上周预报与实况对照表", "归因清单"],
     internal="页序依据：样板省监测站及 9 市周会商（2054-11-13）均以“上周回顾”开篇；样板城市监测站周会商第 3 页给出逐日判定和可能原因。要素产品清单同期气象预评估、后评估产品可作佐证。",
     says=["上周报得准不准？", "哪天报错了，为什么？", "这次过程怎么没报出来？"],
     wants=["一句话的结论：报对了几天，错在哪几天，是偏高还是偏低。", "错的那几天是什么原因，天气、排放、模式，还是人工订正。", "下次遇到同样情况怎么办。"],
@@ -100,18 +101,88 @@ CARD = dict(
     skill_out="上周回顾表（逐日判定与可能原因）；一句总评；偏差最大一天的五类原因归因清单；一条改进建议；需要人工复核的事项。",
 )
 
+def range_direction(error):
+    return "范围命中" if error == 0 else "预报偏低" if error > 0 else "预报偏高"
+
+
+def week_chart(week):
+    days = week["days"]
+    weather = week["weather"]
+    fields = [(key, title, unit) for key, title, unit in (
+        ("wind", "平均风速", "m/s"), ("rh", "平均湿度", "%"), ("rain", "累计降水", "mm"))
+              if any(row[key] is not None for row in weather.values())]
+    plot = charts.Plot(len(days), 1, height=140+34*len(fields), left=122, right=16, top=33, bottom=6)
+    reveal = "class='reveal bias-row'"
+    s = charts.label(plot.left-8, 55, "预报 AQI 范围", "end")
+    s += charts.label(plot.left-8, 89, "实况 AQI", "end")
+    s += charts.label(plot.left-8, 120, "范围偏差", "end", reveal)
+    for j, (_, title, unit) in enumerate(fields):
+        s += charts.label(plot.left-8, 152+34*j, f"{title}（{unit}）", "end")
+    fixed_rows = s
+    for i, d in enumerate(days):
+        date = d["date"]
+        s += charts.label(plot.x(i), 19, daylab(date), "middle")
+        tip = [f"{daylab(date)}　预报 {d['fc_lo']}–{d['fc_hi']}，实况 {d['obs_aqi']}"]
+        for a,b,key in ((i,i+.5,"fc_lo"), (i+.5,i+1,"fc_hi"), (i,i+1,"obs_aqi")):
+            y = 67 if key == "obs_aqi" else 33
+            grade = lv(d[key])
+            s += plot.strip(a, b, grade[3], top=y, bottom=y+29)
+            s += charts.label(plot.x((a+b-1)/2), y+20, d[key], "middle", f"style='fill:{grade[4]}'")
+        error = d["range_error"]
+        direction = range_direction(error)
+        mark = f"↑ 偏高 {abs(error):g}" if error < 0 else f"↓ 偏低 {error:g}" if error > 0 else "命中"
+        s += charts.label(plot.x(i), 120, mark, "middle", reveal)
+        bias = f"{direction}（实况−最近边界 {error:+g}）" if error else "命中"
+        after = "　" + bias
+        for j, (key, title, unit) in enumerate(fields):
+            v = weather[date][key]
+            text = charts.number(v)
+            y = 130+34*j
+            high = max(r[key] for r in weather.values() if r[key] is not None)
+            opacity = .06 + .26*v/high if high and v is not None else .06
+            s += plot.strip(i, i+1, "var(--ink3)", top=y, bottom=y+30, attrs=f"opacity='{opacity:.2f}'")
+            s += charts.label(plot.x(i), y+20, text, "middle")
+            tip.append(f"{title} {text}" + (" " + unit if v is not None else ""))
+        worst = week["worst"]
+        if worst and date == worst["date"]:
+            attrs = "class='reveal' data-focus='true' stroke='var(--ink)' stroke-width='2'"
+            s += plot.strip(i, i+1, "none", top=30, bottom=126, attrs=attrs)
+            after += "　范围偏差最大"
+        s += plot.hit(i, "　".join(tip), after, top=24)
+    return charts.chart("w1", plot, "一周预报、实况与气象对照", s, fixed_rows=fixed_rows, grade_legend=True, reveal_group="w1")
+
+
+def bias_quiz(week):
+    worst = week["worst"]
+    day = daylab(worst["date"])
+    error = worst["range_error"]
+    direction = range_direction(error)
+    other = next(d for d in week["days"] if d["date"] != worst["date"] and d["range_error"])
+    correct = f"{day}，{direction}"
+    choices = [f"{day}，{range_direction(-error)}", f"{daylab(other['date'])}，{range_direction(other['range_error'])}", correct]
+    fact = f"{day} 实况 AQI {worst['obs_aqi']}，预报范围 {worst['fc_lo']}–{worst['fc_hi']}，实况减最近边界为 {error:+g}。"
+    return charts.quiz("w1", "这一周哪天的 AQI 范围偏差绝对值最大？预报方向如何？",
+                       [(t, t == correct, "按范围偏差绝对值比较各天，再判断预报方向。") for t in choices], fact)
+
+
 def figs():
     figures = []
-    for week in WEEKS:
+    for index, week in enumerate(WEEKS):
         days = week["days"]
-        period = days[0]["date"] + " 至 " + days[-1]["date"]
+        period = f"{days[0]['date'][:4]} 年 {daylab(days[0]['date'])} 至 {daylab(days[-1]['date'])}"
+        content = week_chart(week) + (bias_quiz(week) if index == 0 else "")
+        figures.append(fig("一周刷色条带　" + period, "逐日对照预报和实况", "周会商", content,
+                           period + " 样板城市。预报格左右分别为下限、上限，按各自 AQI 刷色。"
+                           "完成首周练习后，两周的范围偏差同时揭晓；箭头表示预报偏高或偏低。气象为站点实况，底色越深表示本行数值越大；"
+                           "风速、湿度取日均，降水取日累计。小时记录不全的日值标为缺测。", sample=True))
         rows = []
         for d in days:
             hit = {True: "正确", False: "错误", None: "不计"}[d["primary_hit"]]
-            rows.append(f"<tr><td>{d['date'][5:]}</td>" +
+            deviation = f"{d['range_error']:+g}" if d["range_error"] else "命中"
+            rows.append(f"<tr><td>{daylab(d['date'])}</td>" +
                         lvtd(f"{d['fc_level']}<small>{d['fc_lo']}–{d['fc_hi']}</small>", d["fc_level"]) +
                         lvtd(f"{d['obs_level']}<small>{d['obs_aqi']}</small>", d["obs_level"]) +
-                        f"<td>{d['judgement']}</td><td>{d['range_error']:+g}</td>"
+                        f"<td>{d['judgement']}</td><td>{deviation}</td>"
                         f"<td>{d['fc_primary']}</td><td>{d['obs_primary']}</td><td>{hit}</td>"
                         f"<td>{'、'.join(d['reasons']) or '—'}</td></tr>")
         figures.append(fig("逐日回顾　" + period, "提前一天人工预报", "周会商",
@@ -130,7 +201,7 @@ def figs():
             elif isinstance(evidence, list):
                 evidence = "、".join(evidence)
             diagnosis.append(f"<tr><td>{reason}</td><td>{item['judgement']}</td><td>{evidence}</td></tr>")
-        figures.append(fig("偏差复盘　" + worst["date"], "五类原因逐项核查", "复盘",
+        figures.append(fig("偏差复盘　" + daylab(worst["date"]), "五类原因逐项核查", "复盘",
                            gtable(["原因类别", "判定", "证据（偏差＝实况−预报值）"], diagnosis),
                            f"{period} 范围偏差最大日。包中只有气象实况，缺少气象预报对照。"
                            + ("11 月 16 日对应 14 日晚起报，模式存档从 15 日晚开始。气象、排放及传输证据也不足，五项原因均待补证。" if worst["date"] == "2054-11-16" else ""),

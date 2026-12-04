@@ -1,5 +1,6 @@
 """样板城市十天预报，由 pipeline/sample_models.py 生成数据。"""
 import math
+import charts
 from common import LV, lv, lvtd, fig, gtable, daylab, load
 
 DATA = load("sample_models_january.json")
@@ -59,53 +60,34 @@ def spread_chart():
     n = len(xs) - 1
     top = max([r["max"] for r in ST] + [r["aqi"] for r in OBS_B] + [r["aqi"] for r in OBS_A.values()])
     ymax = max(100, 50 * math.ceil(top / 50))
-    step = (W - L - R) / (n + 1)
-    x = lambda i: L + step * (i + .5)
-    y = lambda v: T + (H - T - B) * (1 - v / ymax)
+    plot = charts.Plot(len(xs), ymax, W, H, L, R, T, B)
+    x, y = plot.x, plot.y
     k0 = len(OBS_B)
-    s = ""
-    lo = 0
-    for l in LV:
-        if lo >= ymax: break
-        hi = min(l[0], ymax)
-        s += "<rect x='%d' y='%.1f' width='%d' height='%.1f' fill='%s' opacity='.07'/><text x='%d' y='%.1f'>%s</text>" % (L, y(hi), W - L - R, y(lo) - y(hi), l[3], L + 8, y(hi) + 16, l[1])
-        lo = l[0]
-    for v in range(0, ymax + 1, 50):
-        s += "<line x1='%d' x2='%d' y1='%.1f' y2='%.1f' stroke='var(--line2)'/><text x='%d' y='%.1f' text-anchor='end'>%d</text>" % (L, W - R, y(v), y(v), L - 8, y(v) + 4, v)
+    s = plot.grades() + plot.grid(range(0, ymax + 1, 50))
     s += "<text x='%.1f' y='%d' text-anchor='middle'>日期（%s 年）</text><text x='%d' y='12' text-anchor='end'>AQI</text>" % ((L + W - R) / 2, H - 6, DAYS[0][:4], L - 8)
     for i, d in enumerate(xs):
         s += "<text x='%.1f' y='%d' text-anchor='middle'>%s</text>" % (x(i), H - B + 17, daylab(d))
     xi = x(k0 - 0.5)
-    s += "<line x1='%.1f' x2='%.1f' y1='%d' y2='%d' stroke='var(--ink)' stroke-dasharray='4 3'/><text x='%.1f' y='%d' text-anchor='end'>← 已知实况</text><text x='%.1f' y='%d'>模式预报 →</text>" % (xi, xi, T, H - B, xi - 6, T + 12, xi + 6, T + 12)
-    bw = step * 0.5
-    def bar(i, r, cls):
-        a = r["aqi"]
-        l = lv(a)
-        return "<rect class='%s' x='%.1f' y='%.1f' width='%.1f' height='%.1f' fill='%s' stroke='var(--ink)' stroke-width='.5'><title>%s 实况 AQI %d（%s）</title></rect>" % (
-            cls, x(i) - bw / 2, y(a), bw, y(0) - y(a), l[3], daylab(r["date"]), a, l[1])
-    s += "".join(bar(i, r, "obs") for i, r in enumerate(OBS_B) if r["aqi"] is not None)
-    s += "".join(bar(k0 + i, OBS_A[d], "obs reveal after") for i, d in enumerate(DAYS) if d in OBS_A and OBS_A[d]["aqi"] is not None)
+    s += plot.divider(k0)
+    s += "".join(plot.bar(i, r["aqi"]) for i, r in enumerate(OBS_B))
+    s += "".join(plot.bar(k0+i, OBS_A[d]["aqi"], "obs reveal after") for i, d in enumerate(DAYS) if d in OBS_A)
     s += "<text class='reveal' x='%.1f' y='%d' style='font-weight:700'>柱：事后实况</text>" % (xi + 6, T + 28)
-    band = [(x(k0 + i), y(r["max"])) for i, r in enumerate(ST)] + [(x(k0 + i), y(r["min"])) for i, r in reversed(list(enumerate(ST)))]
-    s += "<polygon points='%s' fill='var(--accent)' opacity='.15'/>" % " ".join("%.1f,%.1f" % p for p in band)
+    s += plot.band([(r["min"], r["max"]) for r in ST], k0)
     for m, name in enumerate(VN):
-        s += "<polyline class='s-%d' fill='none' stroke='var(--ink3)' stroke-width='1.2' points='%s'><title>%s</title></polyline>" % (
-            m, " ".join("%.1f,%.1f" % (x(k0 + i), y(r["aqi"])) for i, r in enumerate(DAILY[name]["days"])), name)
-    s += "<polyline fill='none' stroke='var(--accent)' stroke-width='2.5' stroke-linejoin='round' points='%s'/>" % " ".join("%.1f,%.1f" % (x(k0 + i), y(r["median"])) for i, r in enumerate(ST))
+        s += plot.line([r["aqi"] for r in DAILY[name]["days"]], f"s-{m}", start=k0, join="miter")
+    s += plot.line([r["median"] for r in ST], start=k0, stroke="var(--accent)", width=2.5)
     s += "".join("<circle cx='%.1f' cy='%.1f' r='3.5' fill='var(--accent)' stroke='var(--surface)' stroke-width='2'/>" % (x(k0 + i), y(r["median"])) for i, r in enumerate(ST))
     s += "<text x='%.1f' y='%.1f' style='fill:var(--accent);font-weight:700'>中位数 %d</text>" % (x(n) + 10, y(ST[-1]["median"]) + 4, ST[-1]["median"])
     for i, r in enumerate(OBS_B):
         tip = "%s　实况 AQI %s（起报前已知）" % (daylab(r["date"]), "缺测" if r["aqi"] is None else "%d，%s" % (r["aqi"], lv(r["aqi"])[1]))
-        s += "<rect class='hit' x='%.1f' y='%d' width='%.1f' height='%d' data-tip='%s'/>" % (x(i) - step / 2, T, step, H - T - B, tip)
+        s += plot.hit(i, tip)
     for i, r in enumerate(ST):
         o = OBS_A.get(r["date"])
         tip = "%s　中位数 %d，范围 %d–%d；%s" % (daylab(r["date"]), r["median"], r["min"], r["max"], "，".join("%s %d" % (m, DAILY[m]["days"][i]["aqi"]) for m in VN))
         after = "　事后实况 AQI %d（%s）" % (o["aqi"], lv(o["aqi"])[1]) if o and o["aqi"] is not None else ""
-        s += "<rect class='hit' x='%.1f' y='%d' width='%.1f' height='%d' data-tip='%s' data-after='%s'/>" % (x(k0 + i) - step / 2, T, step, H - T - B, tip, after)
-    legend = "".join("<button type='button' class='lg' data-s='s-%d' aria-pressed='true'>%s</button>" % (m, name) for m, name in enumerate(VN))
-    return ("<div class='chart' data-chart='w4'><div class='legend' role='group' aria-label='点模式名显示或隐藏它的预报线'>%s</div>"
-            "<div class='cscroll'><svg viewBox='0 0 %d %d' width='100%%' role='img' aria-label='起报前实况与多模式逐日 AQI 预报'>%s</svg></div>"
-            "<p class='swipe'>← 左右滑动查看预报段</p><p class='readout' aria-live='polite'>鼠标移到（或点按）某一天，这里显示当天各模式数值。</p></div>") % (legend, W, H, s)
+        s += plot.hit(k0 + i, tip, after)
+    return charts.chart("w4", plot, "起报前实况与多模式逐日 AQI 预报", s, VN, "← 左右滑动查看预报段",
+                        "鼠标移到（或点按）某一天，这里显示当天各模式数值。")
 
 
 def quiz():
@@ -127,18 +109,16 @@ def quiz():
         "、".join(daylab(r["date"]) for r in mid) or "无", tail_low)
     span = "%d–%d" % (ex["lo"], ex["hi"])
     opts = [
-        ("a", "%s：%s污染，AQI %s" % (daylab(ex["date"]), lv(ex["median"])[1][:2], span), False,
+        ("%s：%s污染，AQI %s" % (daylab(ex["date"]), lv(ex["median"])[1][:2], span), False,
          "只写中位数范围。这一天各模式最高与最低相差超过 50，按本卡规则必须补写最重可能达到的级别。"),
-        ("b", "%s：%s污染，AQI %s；模式分歧大，最重可能达到%s（AQI %d）" % (daylab(ex["date"]), lv(ex["median"])[1][:2], span, lv(top_v)[1], top_v), True,
+        ("%s：%s污染，AQI %s；模式分歧大，最重可能达到%s（AQI %d）" % (daylab(ex["date"]), lv(ex["median"])[1][:2], span, lv(top_v)[1], top_v), True,
          "这是本卡的写法（宁防漏报）：主结论按中位数，不夸大；各模式最高与最低相差超过 50 时，补写最重可能达到的级别。"),
-        ("c", "%s：%s，AQI %d–%d（按最高的 %s）" % (daylab(ex["date"]), lv(top_v)[1], top_v - 10, top_v + 10, top), False,
+        ("%s：%s，AQI %d–%d（按最高的 %s）" % (daylab(ex["date"]), lv(top_v)[1], top_v - 10, top_v + 10, top), False,
          "只按最高模式写。最高模式常常偏高，连续这样写会报高、失去可信度。"),
     ]
-    btns = "".join("<button type='button' class='opt' data-ok='%d' data-fb='%s'><b>%s</b>%s</button>" % (ok, fb, k.upper(), t) for k, t, ok, fb in opts)
-    return ("<div class='quiz' data-reveal='w4'><h4>先判断再揭晓</h4>"
-            "<p>%s 这一天，模式中位数 %d，各模式从 %d 到 %d，最高是 %s。下面三种写法，你会怎么写？选完后图上会显示这 10 天的事后实况。</p>"
-            "<div class='opts'>%s</div><div class='qfb' hidden><p class='verdict'></p><p>%s</p></div></div>") % (
-        daylab(ex["date"]), ex["median"], ex["min"], ex["max"], top, btns, fact)
+    question = ("%s 这一天，模式中位数 %d，各模式从 %d 到 %d，最高是 %s。下面三种写法，你会怎么写？"
+                "选完后图上会显示这 10 天的事后实况。") % (daylab(ex["date"]), ex["median"], ex["min"], ex["max"], top)
+    return charts.quiz("w4", question, opts, fact)
 
 
 def final_table():

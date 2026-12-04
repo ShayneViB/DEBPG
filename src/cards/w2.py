@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """指令卡 W2：和往年同期比怎么样？按新标准会多几天污染？（每周会商第 2 页）"""
-from common import fig, gtable, load, lv, lvtd
+from common import daylab, fig, gtable, load, lv, lvtd
 
 DATA = load("sample_w2.json")
 HISTORY = DATA["history"]
@@ -111,7 +111,7 @@ def history_table(periods, standard):
         good = sum(r["aqi"] <= 50 for r in days)
         fair = sum(50 < r["aqi"] <= 100 for r in days)
         rows.append(f"<tr><td>{year}（{standard}）</td>{cells}<td>优 {good} · 良 {fair}</td><td>{old}</td><td>{new}</td></tr>")
-    dates = [r["date"][5:] for r in next(iter(periods.values()))["days"]]
+    dates = [daylab(r["date"]) for r in next(iter(periods.values()))["days"]]
     return gtable(["年份（逐日 AQI 口径）", *dates, "当年标准优、良天数", "旧标准污染天数", "新标准污染天数"], rows)
 
 
@@ -130,10 +130,10 @@ def std_table(periods):
         old, new, extra = changes(data["days"])
         summary.append(f"<tr><td>{year}</td><td>{old}</td><td>{new}</td></tr>")
         for r in extra:
-            details.append(f"<tr><td>{r['date']}</td><td>{r['pm25']}</td><td>{r['pm10']}</td>"
+            details.append(f"<tr><td>{year}</td><td>{daylab(r['date'])}</td><td>{r['pm25']}</td><td>{r['pm10']}</td>"
                            + lvtd(r["new_aqi"], lv(r["new_aqi"])[2]) + "</tr>")
     return (gtable(["年份", "旧标准污染天数", "新标准污染天数"], summary)
-            + gtable(["新增污染日", "PM2.5 日均", "PM10 日均", "新标准 AQI"], details))
+            + gtable(["年份", "新增污染日", "PM2.5 日均", "PM10 日均", "新标准 AQI"], details))
 
 
 def met_table():

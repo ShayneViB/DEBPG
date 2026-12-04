@@ -15,6 +15,8 @@ else:
 DEFAULT_DATA = sample_input.data_root()
 OUTPUT = Path(__file__).resolve().parents[1] / "src" / "data"
 LOCAL_CODE = "C001"
+CALM_WIND_MS = 1.5
+HUMID_RH_PCT = 75
 CITIES = {LOCAL_CODE: "样板城市", "C002": "邻市甲", "C003": "邻市乙", "C004": "邻市丙",
           "C005": "邻市丁", "C013": "上游城市二", "C014": "上游城市三", "C015": "上游城市四"}
 UPSTREAM = {"C016": "上游城市五", "C017": "上游城市六", "C018": "上游城市七", "C019": "上游城市八",
@@ -73,7 +75,7 @@ def d1(base, package="2054-01橙色预警", start="2054-01-22 19", end="2054-01-
         wind, rh = value(w, "windspeed_10m_1h"), value(w, "hum_2m_1h")
         hourly.append(dict(time=t, aqi=value(r, "aqi"), pm25=value(r, "pm25_1h"),
                            pm10=value(r, "pm10_1h"), no2=value(r, "no2_1h"), o3=value(r, "o3_1h"),
-                           primary=r["primary_pollutant"], wind=wind, rh=rh, calm=wind < 1.5 and rh > 75))
+                           primary=r["primary_pollutant"], wind=wind, rh=rh, calm=wind < CALM_WIND_MS and rh > HUMID_RH_PCT))
     for i in range(0, len(hourly), 6):
         block = hourly[i:i + 6]
         groups.append(dict(start=block[0]["time"], end=block[-1]["time"],

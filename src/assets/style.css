@@ -459,3 +459,23 @@ ul.tick>li.done{color:var(--ink3)}ul.tick>li.done::before{background:var(--ink);
 .chart .swipe{display:none;font-size:12.5px;color:var(--ink3);margin:4px 0 0}
 @media (max-width:700px){.chart .swipe{display:block}}
 .chart .readout{font-size:13px;min-height:1.6em;margin:6px 0 0;color:var(--ink2)}
+
+.chart .keyline{vertical-align:middle;margin-right:5px}
+.chart .cscroll:focus-visible{outline-offset:-2px}
+.chart-frame{position:relative}
+.chart .fixed-rows,.chart .mobile-axis,.chart .hour-step{display:none}
+.chart .hour-step button{min-height:44px;padding:0 14px;font:inherit;font-size:13px;background:var(--surface);color:var(--ink);border:1px solid var(--ink);border-radius:var(--r)}
+figure:not(.revealed) .calm-detail tr>:last-child{display:none}
+.chart:not([data-chart="w4"]) .hit:hover{fill:transparent}
+.chart .time-cursor{stroke:var(--ink);stroke-width:1.5;pointer-events:none}
+@media(max-width:700px){
+  .chart[data-chart^="p1"] .cscroll svg{width:812px;height:300px}
+  .chart[data-chart="w1"] .cscroll svg{width:880px}
+  .chart .chart-frame .fixed-rows{display:block;position:absolute;top:0;left:0;background:#fbf9f1;pointer-events:auto}
+  .chart .mobile-axis{display:block;font-size:13px;margin:6px 0}
+  .chart .hour-step{display:flex;gap:8px;margin-top:6px}
+  .chart[data-chart="d2"] .cscroll svg{min-width:880px}
+}
+.chart .grade-key{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 8px;font-size:12px}
+.chart .grade-key span{display:inline-flex;align-items:center;gap:4px}
+.chart .grade-key i{width:12px;height:12px;border:1px solid var(--ink3)}

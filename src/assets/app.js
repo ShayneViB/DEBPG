@@ -285,11 +285,16 @@ function copyRich(html, text, btn) {
 }
 function forPaste(t) {   // 粘到 Word、PPT 时保留边框和底色
   const c = t.cloneNode(true);
+  for (const row of t.rows) {
+    for (const cell of [...row.cells].reverse()) {
+      if (!cell.getClientRects().length) c.rows[row.rowIndex].cells[cell.cellIndex].remove();
+    }
+  }
   c.setAttribute('style', 'border-collapse:collapse;font-size:10.5pt');
   c.querySelectorAll('th,td').forEach(x => { x.style.border = '1px solid #000'; x.style.padding = '2px 6px'; x.style.textAlign = 'center'; });
   return c.outerHTML;
 }
-function tableText(t) { return [...t.rows].map(r => [...r.cells].map(c => c.innerText.replace(/\s+/g, ' ').trim()).join('\t')).join('\n'); }
+function tableText(t) { return [...t.rows].map(r => [...r.cells].filter(c => c.getClientRects().length).map(c => c.innerText.replace(/\s+/g, ' ').trim()).join('\t')).join('\n'); }
 document.addEventListener('click', e => {
   const t = e.target;
   const lg = t.closest('.legend .lg');
@@ -307,7 +312,25 @@ document.addEventListener('click', e => {
     fb.querySelector('.verdict').textContent = (op.dataset.ok === '1' ? '答对了。' : '再想想：') + op.dataset.fb;
     fb.hidden = false;
     const fig = q.closest('figure');
-    if (fig) { fig.classList.add('revealed'); const sc = fig.querySelector('.cscroll'); if (sc) sc.scrollTo({ left: sc.scrollWidth, behavior: 'smooth' }); }
+    if (fig) {
+      const related = q.closest('article').querySelectorAll('.chart[data-reveal-group]');
+      const figures = new Set([fig]);
+      for (const chart of related) {
+        if (chart.dataset.revealGroup === q.dataset.reveal) figures.add(chart.closest('figure'));
+      }
+      for (const target of figures) {
+        target.classList.add('revealed');
+        const selection = target.querySelector('.hit.selected');
+        if (selection) readout(selection);
+      }
+      const sc = fig.querySelector('.cscroll');
+      const mark = sc && (sc.querySelector('.reveal[data-focus]') || sc.querySelector('.reveal'));
+      if (mark && sc.scrollWidth > sc.clientWidth) {
+        const left = q.dataset.reveal === 'w4' ? sc.scrollWidth :
+          sc.scrollLeft + mark.getBoundingClientRect().left - sc.getBoundingClientRect().left - sc.clientWidth / 2;
+        sc.scrollTo({ left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      }
+    }
     return;
   }
   const cf = t.closest('button.copyfig');
@@ -336,8 +359,56 @@ document.querySelectorAll('article').forEach(art => art.querySelectorAll('ul.tic
 }));
 
 function readout(h) {
-  const fig = h.closest('figure'), out = fig.querySelector('.readout');
-  if (out) out.textContent = h.dataset.tip + (fig.classList.contains('revealed') && h.dataset.after ? h.dataset.after : '');
+  const chart = h.closest('.chart'), fig = chart.closest('figure');
+  chart.querySelector('.readout').textContent = h.dataset.tip + (fig.classList.contains('revealed') ? h.dataset.after || '' : '');
+  if (chart.dataset.chart === 'w4') return;
+  chart.querySelector('.hit.selected')?.classList.remove('selected');
+  h.classList.add('selected');
+  const box = h.getBBox(), svg = h.ownerSVGElement;
+  let line = svg.querySelector('.time-cursor');
+  if (!line) {
+    line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('class', 'time-cursor');
+    svg.append(line);
+  }
+  line.setAttribute('x1', box.x + box.width / 2);
+  line.setAttribute('x2', box.x + box.width / 2);
+  line.setAttribute('y1', box.y);
+  line.setAttribute('y2', box.y + box.height);
 }
-document.addEventListener('mouseover', e => { const h = e.target.closest && e.target.closest('svg .hit[data-tip]'); if (h) readout(h); });
-document.addEventListener('click', e => { const h = e.target.closest && e.target.closest('svg .hit[data-tip]'); if (h) readout(h); });
+
+// 整个图区都可以点选。热力带先按纵坐标选城市，再按横坐标取最近时刻。
+function nearestHour(svg, clientX, clientY) {
+  const point = new DOMPoint(clientX, clientY).matrixTransform(svg.getScreenCTM().inverse());
+  let nearest, yMin = Infinity, xMin = Infinity;
+  for (const hit of svg.querySelectorAll('.hit')) {
+    const box = hit.getBBox();
+    const dy = Math.max(box.y - point.y, point.y - box.y - box.height, 0);
+    const dx = Math.abs(point.x - box.x - box.width / 2);
+    if (dy < yMin || (dy === yMin && dx < xMin)) {
+      nearest = hit; yMin = dy; xMin = dx;
+    }
+  }
+  return nearest;
+}
+document.addEventListener('mouseover', e => {
+  const hit = e.target.closest('svg .hit[data-tip]');
+  if (hit) readout(hit);
+});
+document.addEventListener('click', e => {
+  const step = e.target.closest('.hour-step button');
+  if (step) {
+    const chart = step.closest('.chart'), svg = chart.querySelector('.cscroll svg');
+    const current = svg.querySelector('.hit.selected') || svg.querySelector('.hit');
+    const row = [...svg.querySelectorAll('.hit')].filter(hit => hit.getAttribute('y') === current.getAttribute('y'));
+    const index = Math.max(0, Math.min(row.length - 1, row.indexOf(current) + Number(step.dataset.step)));
+    const hit = row[index];
+    hit.scrollIntoView({block:'nearest', inline:'nearest', behavior:'instant'});
+    readout(hit);
+    return;
+  }
+  const svg = e.target.closest('.cscroll > svg');
+  if (!svg) return;
+  const hit = svg.closest('.chart').dataset.chart === 'w4' ? e.target.closest('.hit') : nearestHour(svg, e.clientX, e.clientY);
+  if (hit) readout(hit);
+});

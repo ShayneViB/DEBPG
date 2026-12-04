@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """指令卡 P3：什么时候可以解除？"""
-from common import daylab, fig, gtable, load
+from common import hourlab, fig, gtable, load
 from .p1 import period
 from .p2 import HOUR1_REFERENCE
 
@@ -10,7 +10,7 @@ METHOD = ("HJ 633—2026 第 4.2.5 条按六项污染物 1 小时浓度计算逐
 
 
 def when(t):
-    return f"{daylab(t)} {int(t[8:10])} 时" if t else "未确认"
+    return hourlab(t) if t else "未确认"
 
 
 OBS = ("先将近 96 小时实况排成连续钟点。地市报告末时滑动 AQI（默认颗粒物 24 小时均值）和污染级别，"

@@ -11,7 +11,7 @@ NOTE = f"样板城市，2054 年 1 月 1 日至 12 月 31 日。实况截至 12 
 
 
 def change(value):
-    return f"{'下降' if value < 0 else '上升'} {abs(value):.1f}%" if value else "持平"
+    return f"{'下降' if value < 0 else '上升'} {abs(value):.1f} %" if value else "持平"
 
 
 def window(start, end):
@@ -34,7 +34,7 @@ def table(headers, rows):
 def figs():
     budget = table(["目标倒推", "样板城市 PM2.5（μg/m³）"], [
         ("全年目标", f"{R['N']} 天，年均 ≤ {TARGET}"),
-        ("1 月 1 日至 12 月 1 日实况", f"{R['n1']} 天，合计 {R['sum']:g}，均值 {R['observed_mean']:.2f}"),
+        ("1/1 至 12/1 实况", f"{R['n1']} 天，合计 {R['sum']:g}，均值 {R['observed_mean']:.2f}"),
         ("去年已过同期", f"均值 {R['previous_elapsed_mean']:.2f}，今年同比{change(R['observed_change_pct'])}"),
         (f"剩余 {R['n2']} 天日均上限", f"<b>{R['cap']:g}</b>（按整数展示），近三年同期均值 {DATA['typical_remaining']:.2f}"),
         ("2053 年全年均值", f"{R['baseline']:.2f}（全年情景同比基准）")])

@@ -118,7 +118,7 @@ class SampleRegression(unittest.TestCase):
         self.assertEqual(len(root.findall("details")), 2)
         for row in root.findall(".//details//tr")[1:]:
             if row.findall("td"):
-                self.assertEqual(row[-1].text, "0.00%")
+                self.assertEqual(row[-1].text, "0.00 %")
 
     def test_reporting_limits_reach_both_roles_and_skills(self):
         for role in ("city","prov"):

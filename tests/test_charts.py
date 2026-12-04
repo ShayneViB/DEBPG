@@ -8,7 +8,7 @@ from pipeline import compute, sample_archive, sample_input, sample_models, sampl
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import charts
-from common import LV
+from common import LV, daylab, hourlab
 from cards import d1, d2, p1, w1, w4
 
 
@@ -57,7 +57,7 @@ class CardFigures(unittest.TestCase):
         local = svg_body(d1.local_chart()).findall(".//rect[@class='hit']")
         self.assertEqual(len(local), len(d1.HOURS))
         for rect, row in zip(local, d1.HOURS):
-            self.assertIn(f"AQI {row['aqi']}　风速 {row['wind']} m/s　湿度 {row['rh']}%", rect.get("data-tip"))
+            self.assertIn(f"AQI {row['aqi']}　风速 {row['wind']} m/s　湿度 {row['rh']} %", rect.get("data-tip"))
         city = svg_body(d1.city_chart()).findall(".//rect[@class='hit']")
         self.assertEqual(len(city), len(d1.HOURS)*len(d1.NEAR))
         d2_hits = svg_body(d2.forecast_chart()).findall(".//rect[@class='hit']")
@@ -72,7 +72,41 @@ class CardFigures(unittest.TestCase):
                 self.assertIn(f"实况 {day['obs_aqi']}", hit.get("data-tip"))
         hits = svg_body(p1.process_chart()).findall(".//rect[@class='hit']")
         self.assertIn(charts.number(p1.RESULT["observed"][0]["value"]), hits[0].get("data-tip"))
-        self.assertIn("缺测", next(h.get("data-tip") for h in hits if h.get("data-tip").startswith("1/23 00时")))
+        self.assertEqual(sum("滑动窗口未满（非缺测）" in h.get("data-tip") for h in hits), 23)
+
+    def test_p1_three_missing_states_and_reveal(self):
+        svg = svg_body(p1.process_chart())
+        hits = {r.get("data-tip").split("　")[0]: r for r in svg.findall(".//rect[@class='hit']")}
+        for h in range(21, 24):
+            tip = hits[f"1/22 {h} 时"].get("data-tip")
+            self.assertIn("无记录", tip)
+            self.assertNotIn("单位", tip)
+        for h in range(23):
+            self.assertEqual(hits[f"1/23 {h:02d} 时"].get("data-tip"), f"1/23 {h:02d} 时　滑动窗口未满（非缺测）")
+        start = hits["1/23 23 时"]
+        self.assertNotIn("起始", start.get("data-tip"))
+        self.assertIn("（起始）", start.get("data-after"))
+        self.assertEqual(len(svg.findall(".//circle[@class='reveal start-point']")), sum(bool(r["start"]) for r in p1.MODELS.values()))
+        # 窗口展开后的无效均值仍应明确写为缺测。
+        from unittest.mock import patch
+        model = next(iter(p1.MODELS.values()))
+        t = "2054012401"
+        with patch.dict(model["moving_mean"], {t: None}):
+            tips = svg_body(p1.process_chart()).findall(".//rect[@class='hit']")
+            self.assertIn("缺测", next(r.get("data-tip") for r in tips if r.get("data-tip").startswith(hourlab(t))))
+
+    def test_shared_time_format_and_exercise_clues(self):
+        self.assertEqual(hourlab("2054012306"), "1/23 06 时")
+        self.assertEqual(hourlab("2054-01-23 06:00:00"), "1/23 06 时")
+        self.assertEqual(daylab("2054-01-23"), "1/23")
+        self.assertIn("13 小时只按高湿统计，23 小时只按静稳统计", d1.calm_quiz())
+        self.assertIn("风速小于 1.5 m/s 且湿度高于 75 %", d1.calm_quiz())
+        self.assertEqual(len(svg_body(d1.local_chart()).findall(".//line[@class='reference']")), 2)
+        self.assertIn("隐藏不改变色带和中位数", d2.figs()[0])
+        for week in w1.WEEKS:
+            self.assertNotIn("+0", "".join([w1.week_chart(week), *w1.figs()]))
+        self.assertNotIn("范围偏差最大", " ".join(r.get("data-tip") for r in
+                         svg_body(w1.week_chart(w1.WEEKS[0])).findall(".//rect[@class='hit']")))
 
     def test_four_answers(self):
         calm = sum(r["wind"] < 1.5 and r["rh"] > 75 for r in d1.HOURS)
@@ -87,7 +121,7 @@ class CardFigures(unittest.TestCase):
                  and k not in ("reasons", "model_bias")} for d in week["days"]]
         worst = compute.w1(rows)["worst"]
         direction = "预报偏低" if worst["range_error"] > 0 else "预报偏高"
-        self.assertEqual(correct(w1.bias_quiz(week)), f"{worst['date'][5:]}，{direction}")
+        self.assertEqual(correct(w1.bias_quiz(week)), f"{daylab(worst['date'])}，{direction}")
         row = next(r for r in p1.MODELS.values() if r["start"])
         means = row["moving_mean"]
         process = compute.p1_process(list(means), list(means.values()))

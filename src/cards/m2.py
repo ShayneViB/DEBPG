@@ -8,7 +8,7 @@ GROUPS = DATA["groups"]
 
 
 def pct(metric):
-    return "—" if metric["pct"] is None else f"{rnd(metric['pct'], 1):g}%"
+    return "—" if metric["pct"] is None else f"{rnd(metric['pct'], 1):g} %"
 
 
 def sample_pack():

@@ -4,7 +4,7 @@ import math
 from datetime import datetime, timedelta
 import charts
 from pipeline.compute import BP, HOUR, stamp
-from common import lvtd, fig, gtable, daylab, load
+from common import hourlab, lvtd, fig, gtable, daylab, load
 
 DATA = load("sample_models_january.json")
 RESULT = DATA["p1"]
@@ -13,7 +13,7 @@ NOTE = "样板城市 2054 年 1 月 22 日 20 时起报，预报时段为 1 月 
 
 
 def when(t):
-    return f"{daylab(t)} {t[8:]} 时" if t else "未确认"
+    return hourlab(t) if t else "未确认"
 
 
 def period(t):
@@ -133,17 +133,29 @@ def process_chart(raw=False):
     times = [(start + i*HOUR).strftime("%Y%m%d%H") for i in range((end-start)//HOUR+1)]
     thresholds = BP["PM25"][2:5]
     peak = max(v for model in series.values() for v in model.values() if v is not None)
+    # 首个小时也计入窗口。首个可计算小时以前的空白不同于展开后有效资料不足。
+    window = 24
+    ready = {name: (stamp(min(model)) + (window-1)*HOUR).strftime("%Y%m%d%H") for name, model in series.items()}
+    levels = ("良/轻", "轻/中", "中/重")
+    limits = [f"{limit} {grade}" for limit, grade in zip(thresholds, levels)]
     top = max(peak, *thresholds, *(v for v in observed.values() if v is not None))
     ymax = 50 * math.ceil(top/50)
-    plot = charts.Plot(len(times), ymax, height=325, top=40, right=55)
+    plot = charts.Plot(len(times), ymax, height=325, top=44, right=76)
     s = charts.label(plot.left, 18, "PM2.5（μg/m³）") + plot.grid(range(0, ymax+1, 50))
     if not raw:
-        for limit in thresholds:
+        for limit, text in zip(thresholds, limits):
             y = plot.y(limit)
             s += (f"<line x1='{plot.left}' x2='{plot.width-plot.right}' y1='{y:.1f}' y2='{y:.1f}' "
-                  "stroke='var(--ink3)' stroke-dasharray='4 3'/>") + charts.label(plot.width-plot.right+5, y+4, limit)
+                  "stroke='var(--ink3)' stroke-dasharray='4 3'/>") + charts.label(plot.width-plot.right+5, y+4, text)
         s += plot.line([observed.get(t) for t in times], stroke="var(--ink)", width=3)
         s += plot.divider(times.index(DATA["issue"])+1)
+        first = times.index(forecast[0])
+        last = min(first + window - 1, len(times))
+        centre = plot.x((first + last - 1)/2)
+        s += plot.strip(first, last, "var(--ink3)", attrs="opacity='.06'")
+        s += charts.label(centre, plot.y(0)-40, "24 小时滑动", "middle")
+        s += charts.label(centre, plot.y(0)-25, "窗口未满，", "middle")
+        s += charts.label(centre, plot.y(0)-10, "暂无滑动值", "middle")
     for i, (name, values) in enumerate(series.items()):
         s += charts.model_line(plot, i, [values.get(t) for t in times])
         if raw:
@@ -154,8 +166,8 @@ def process_chart(raw=False):
                 continue
             x, y = plot.x(times.index(t)), plot.y(values[t])
             if key == "start":
-                s += (f"<circle class='s-{i}' cx='{x:.1f}' cy='{y:.1f}' r='3.5' fill='var(--surface)' "
-                      f"stroke='{charts.STROKES[i]}' stroke-width='2'/>")
+                s += (f"<g class='s-{i}'><circle class='reveal start-point' cx='{x:.1f}' cy='{y:.1f}' r='3.5' fill='var(--surface)' "
+                      f"stroke='{charts.STROKES[i]}' stroke-width='2'/></g>")
             else:
                 s += f"<rect class='s-{i}' x='{x-3:.1f}' y='{y-3:.1f}' width='6' height='6' fill='{charts.STROKES[i]}'/>"
     sample = next((name for name, row in MODELS.items() if row["start"]), None)
@@ -173,19 +185,29 @@ def process_chart(raw=False):
     for i, t in enumerate(times):
         if t.endswith("00"):
             s += charts.label(plot.x(i), plot.y(0)+22, daylab(t), "middle")
+        after = []
         if t < forecast[0]:
-            detail = "实况滑动均值 " + charts.number(observed[t]) if t in observed else "起报后至预报首小时之间无记录"
+            detail = (f"实况滑动均值 {charts.number(observed[t])} μg/m³" if t in observed else
+                      "起报后至预报首小时之间无记录")
+        elif not raw and t < min(ready.values()):
+            detail = "滑动窗口未满（非缺测）"
         else:
             parts = []
             for name, model in series.items():
-                event = ""
+                value = "滑动窗口未满（非缺测）" if not raw and t < ready[name] else charts.number(model.get(t))
+                parts.append(f"{name} {value}")
                 if not raw:
-                    event = "（起始）" if MODELS[name]["start"] == t else "（结束）" if MODELS[name]["end"] == t else ""
-                parts.append(f"{name} {charts.number(model.get(t))}{event}")
-            detail = "，".join(parts)
-        s += plot.hit(i, f"{charts.hour(t)}　{detail}　单位 μg/m³")
+                    for field, title in (("start", "起始"), ("end", "结束")):
+                        if MODELS[name][field] == t:
+                            after.append(f"{name}（{title}）")
+            detail = "，".join(parts) + "　单位 μg/m³"
+        s += plot.hit(i, f"{hourlab(t)}　{detail}", "　" + "，".join(after) if after else "")
     key = "p1-hourly" if raw else "p1"
-    return charts.chart(key, plot, "多模式小时浓度" if raw else "逐小时 PM2.5 滑动均值与过程起止", s, series, model_keys=True)
+    axis = f"纵轴 PM2.5（μg/m³），刻度 " + "、".join(str(v) for v in range(0, ymax+1, 50))
+    if not raw:
+        axis += "。限值 " + "、".join(limits)
+    return charts.chart(key, plot, "多模式小时浓度" if raw else "逐小时 PM2.5 滑动均值与过程起止", s, series,
+                        model_keys=True, mobile_axis=axis)
 
 
 def start_quiz():
@@ -209,7 +231,7 @@ def start_quiz():
 def figs():
     obs = RESULT["observed"]
     return [fig("图表一　PM2.5 滑动均值与过程起止", "比较各模式过程窗口", "自用", process_chart() + start_quiz(),
-                NOTE + f"左侧黑线为 {charts.hour(obs[0]['time'])} 至 {charts.hour(obs[-1]['time'])} 的已知实况滑动均值。"
+                NOTE + f"左侧黑线为 {hourlab(obs[0]['time'])} 至 {hourlab(obs[-1]['time'])} 的已知实况滑动均值。"
                 "模式从自身首小时独立计算，窗口未满留空。横虚线对应 60、115、150 μg/m³。圆点为各模式起始，方点为已确认结束。", sample=True),
             fig("逐小时预报　各模式 PM2.5 浓度", "核对小时峰值", "自用", process_chart(raw=True),
                 NOTE + "各线为原始小时浓度（μg/m³），点模式名可单独对照。", sample=True),

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """指令卡 P5：是不是沙尘？沙尘过后多久能好？"""
-from common import fig, gtable, load
+from common import hourlab as stamp, fig, gtable, load
 from pipeline.compute import P5_RETURN_TOLERANCE_PCT, p5_isolated_spikes
 
 DATA = load("sample_p5.json")
@@ -8,10 +8,6 @@ HOURS = DATA["hourly"]
 UP = DATA["upstream"]
 RETURN_RULE = (f"下一小时 PM10 与尖峰前一小时相差不超过前一小时的 {P5_RETURN_TOLERANCE_PCT}%（含边界）视为回到原水平。"
                "经验筛查口径，待本地统计核实。")
-
-
-def stamp(t):
-    return f"{t[8:10]}日{t[11:]}时"
 
 
 def tr(*cells):
@@ -26,7 +22,7 @@ def event():
     peak = HOURS[DATA["peak"]]
     return (f"{stamp(before['time'])}至{stamp(r['time'])}，样板城市 PM10 由 {before['pm10']} 升至 {r['pm10']} μg/m³。"
             f"{stamp(low['time'])}颗粒物比值为 {low['pm25']} ÷ {low['pm10']} ≈ {low['ratio']:.2f}；"
-            f"{stamp(windy['time'])}样板气象站风速 {windy['wind']} m/s、湿度 {windy['rh']}%。"
+            f"{stamp(windy['time'])}样板气象站风速 {windy['wind']} m/s、湿度 {windy['rh']} %。"
             f"{stamp(peak['time'])}样板城市 PM10 达到峰值 {peak['pm10']} μg/m³，能见度 {peak['vis']} km。")
 
 

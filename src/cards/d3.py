@@ -1,5 +1,5 @@
 """指令卡 D3：预报怎么又变了？"""
-from common import lv, lvtd, fig, gtable, load
+from common import daylab, lv, lvtd, fig, gtable, load
 from pipeline.sample_archive import MANUAL_TIMING
 
 DATA = load("sample_d3.json")
@@ -89,18 +89,18 @@ def figs():
         for target in targets:
             r = forecasts.get(target)
             cells.append(lvtd(f"{r['level']}<small>{r['lo']}–{r['hi']}</small>", r["level"]) if r else "<td>—</td>")
-        rows.append("<tr><td>" + issue[5:] + "</td>" + "".join(cells) + "</tr>")
+        rows.append("<tr><td>" + daylab(issue) + "</td>" + "".join(cells) + "</tr>")
     rows.append("<tr><td>实况</td>" + "".join(
         lvtd(f"{v:g} · {lv(v)[1]}", lv(v)[2]) for v in (DATA["observations"][t] for t in targets)) + "</tr>")
     runs = DATA["model_runs"]
     names = list(dict.fromkeys(n for run in runs for n in run["values"]))
     model_rows = []
     for run in runs:
-        cells = [run["issue"][5:]] + [run["values"].get(n) for n in names] + [run["median"], run["upper"]]
+        cells = [daylab(run["issue"])] + [run["values"].get(n) for n in names] + [run["median"], run["upper"]]
         model_rows.append("<tr>" + "".join(f"<td>{v if v is not None else '—'}</td>" for v in cells) + "</tr>")
     return [
         fig("图表一　人工滚动起报与实况", "沿同一列看调整", "每日简报",
-            gtable(["起报日 / 目标日"] + [t[5:] for t in targets], rows),
+            gtable(["起报日 / 目标日"] + [daylab(t) for t in targets], rows),
             "2054 年 1 月 23–25 日样板城市。1 月 24 日 18 时启动橙色预警响应。" + MANUAL_TIMING +
             "1 月 23 日晚起报、24 日上午发布的这批人工预报，首个目标日是 25 日。该行 23、24 日均在预报期外，以“—”表示。", out=True, sample=True),
         fig("图表二　各次模式起报对 1 月 24 日的判断", "逐日 AQI", "会商参考",

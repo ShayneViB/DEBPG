@@ -104,12 +104,13 @@ def grade_key():
         f"<span><i aria-hidden='true' style='background:{color}'></i>{name}</span>" for name, color in entries) + "</div>"
 
 
-def legend(names, model_keys=False):
+def legend(names, model_keys=False, dashes=None):
     buttons = ""
     for i, name in enumerate(names):
         swatch = ""
         if model_keys:
-            dash = DASHES[i % len(DASHES)] or "none"
+            styles = dashes or DASHES
+            dash = styles[i % len(styles)] or "none"
             swatch = (f"<svg class='keyline' width='22' height='8' aria-hidden='true'><line x1='0' x2='22' "
                       f"y1='4' y2='4' stroke='{STROKES[i % len(STROKES)]}' stroke-width='2' stroke-dasharray='{dash}'/></svg>")
         buttons += f"<button type='button' class='lg' data-s='s-{i}' aria-pressed='true'>{swatch}{escape(name)}</button>"
@@ -117,10 +118,20 @@ def legend(names, model_keys=False):
 
 
 def chart(key, plot, title, body, names=(), swipe="← 左右滑动查看全部时段",
-          hint="鼠标移到或点按图中时段，查看对应数值。", *, model_keys=False, grade_legend=False):
-    return (f"<div class='chart' data-chart='{key}'>{legend(names, model_keys)}{grade_key() if grade_legend else ''}<div class='cscroll' tabindex='0' aria-label='{escape(title)}'>"
-            f"<svg viewBox='0 0 {plot.width} {plot.height}' width='100%' role='img' aria-label='{escape(title)}'>{body}</svg></div>"
-            f"<p class='swipe'>{swipe}</p><p class='readout' aria-live='polite'>{hint}</p></div>")
+          hint="鼠标移到或点按图中时段，查看对应数值。", *, model_keys=False, grade_legend=False,
+          dashes=None, fixed_rows="", mobile_axis="", reveal_group=""):
+    fixed = (f"<svg class='fixed-rows' width='{plot.left}' height='{plot.height}' aria-hidden='true'>"
+             f"{fixed_rows}</svg>") if fixed_rows else ""
+    axis = f"<p class='mobile-axis'>{escape(mobile_axis)}</p>" if mobile_axis else ""
+    nudge = ("<div class='hour-step'><button type='button' data-step='-1' aria-label='上一小时'>上一小时</button>"
+             "<button type='button' data-step='1' aria-label='下一小时'>下一小时</button></div>") if plot.count > 24 else ""
+    scroll = (f"<div class='cscroll' tabindex='0' aria-label='{escape(title)}'><svg viewBox='0 0 {plot.width} {plot.height}' "
+              f"width='100%' role='img' aria-label='{escape(title)}'>{body}</svg></div>")
+    if fixed:
+        scroll = f"<div class='chart-frame'>{scroll}{fixed}</div>"
+    group = f" data-reveal-group='{escape(reveal_group)}'" if reveal_group else ""
+    return (f"<div class='chart' data-chart='{key}'{group}>{legend(names, model_keys, dashes)}{grade_key() if grade_legend else ''}"
+            f"{scroll}{axis}<p class='swipe'>{swipe}</p><p class='readout' aria-live='polite'>{hint}</p>{nudge}</div>")
 
 
 def quiz(key, question, options, fact):
@@ -147,7 +158,3 @@ def number(value, digits=1):
         return "缺测"
     formatted = f"{rnd(value, digits):.{digits}f}"
     return formatted.rstrip("0").rstrip(".") if digits else formatted
-
-
-def hour(t):
-    return f"{int(t[4:6])}/{int(t[6:8])} {t[8:10]}时"

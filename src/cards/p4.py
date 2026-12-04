@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """指令卡 P4：是本地的还是传来的？影响范围多大？"""
-from common import fig, gtable, load
+from common import daylab, hourlab, fig, gtable, load
 
 P4 = load("sample_p4.json")
 JAN_LIMITS = ("这是 1 月 22 日预报的近地面层（l0，层位待核实）已解析部分的占比，与总浓度未闭合。"
@@ -151,26 +151,26 @@ def shares(field, keys):
         for d in days:
             source = d["source"]
             pct = source[field].get(name) if source else None
-            cells.append(f"{pct:.2f}%" if pct is not None else "缺报")
+            cells.append(f"{pct:.2f} %" if pct is not None else "缺报")
         rows.append(cells)
-    return table(["类别"] + [d["date"][5:] for d in days], rows)
+    return table(["类别"] + [daylab(d["date"]) for d in days], rows)
 
 
 def region_details():
     sections = []
     for day in P4["days"]:
-        sections.append(f"<h4>{day['date'][5:]}</h4>")
+        sections.append(f"<h4>{daylab(day['date'])}</h4>")
         if not day["source"]:
             sections.append("<p>该起报缺少本日源解析。</p>")
             continue
         shown, zero = [], []
         for name, pct in sorted(day["source"]["regions"].items(), key=lambda item: -item[1]):
-            row = [name, day["region_group"][name], f"{pct:.2f}%"]
+            row = [name, day["region_group"][name], f"{pct:.2f} %"]
             (shown if pct else zero).append(row)
         headers = ["供体（按占比降序）", "分组", "当日已解析占比"]
         sections.append(table(headers, shown))
         if zero:
-            sections.append(f"<details><summary>显示为 0.00% 的供体（{len(zero)} 个）</summary>"
+            sections.append(f"<details><summary>显示为 0.00 % 的供体（{len(zero)} 个）</summary>"
                             + table(headers, zero) + "</details>")
     return "".join(sections)
 
@@ -183,10 +183,10 @@ def figs(role=None):
             for city in comp["first"]]
     city_names = list(comp["first"])
     full_table = table(["日期与小时", *city_names],
-                       [[t[6:8]+"日 "+t[8:]+"时", *[values[city] for city in city_names]]
+                       [[hourlab(t), *[values[city] for city in city_names]]
                         for t,values in sorted(hourly.items())])
     observation = fig("周边城市逐时实况对比", "区域污染是否同时出现", "实况复盘",
-                      table(["城市", *[t[6:8]+"日"+t[8:]+"时" for t in times], "与样板城市同时超过 100（小时）"],rows)
+                      table(["城市", *[hourlab(t) for t in times], "与样板城市同时超过 100（小时）"],rows)
                       + "<details><summary>查看逐小时 AQI</summary>" + full_table + "</details>",
                       "2054 年 1 月 24–26 日逐小时 AQI；表中抽列每日 00、12 时，末列使用完整 72 小时。"
                       "24 日 00 时各市均已越线，无法从本窗口推算起涨先后。同期样板气象站有效非静风 69 小时，其中东北风 22 小时、出现最多；此表为事后核对。",sample=True)

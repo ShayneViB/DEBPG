@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """指令卡 W3：未来十天天气帮不帮忙？冷空气、降水哪天到？（每周会商第 3 页）"""
 from common import daylab, fig, gtable, load
+from math import ceil
+from charts import Plot, STROKES, chart, label, number, quiz, wk_picker
 from pipeline.compute import rnd
 
 WX = load("sample_w3.json")
@@ -128,6 +130,73 @@ def fmt(r, field):
     return f"{rnd(v, 2):.2f}"
 
 
+METRICS = (("wind_ms", "风速", "m/s", 1), ("rh_pct", "湿度", "%", 20),
+           ("precip_mm", "降水", "mm", 1), ("pblh_m", "边界层高度", "m", 200))
+GRADE_COLORS = {"较好": "#b8d4c3", "一般": "#e6dfc6", "较差": "#d6aa91", "缺报": "#deddd7"}
+
+
+def weather_chart(forecast, observed=None):
+    compare = observed is not None
+    actual = {r["date"]: r for r in observed or []}
+    choices = []
+    for field, name, unit, step in METRICS:
+        fc = [r.get(field) for r in forecast]
+        obs = [actual.get(r["date"], {}).get(field) for r in forecast]
+        valid = [v for v in fc+obs if v is not None]
+        if not valid:
+            continue
+        stride = max(1, ceil(max(valid)/(4*step))) * step
+        ymax = 100 if field == "rh_pct" else 4*stride
+        if field == "rh_pct":
+            stride = 25
+        p = Plot(len(fc), ymax, bottom=44 if compare else 72)
+        title = name + ("预报与实况" if compare else "逐日预报")
+        names = ["EC 预报", "站点实况"] if compare else ["EC 预报"]
+        body = [label(p.left, 22, f"{title}（{unit}）"), p.grid(range(0, 4*stride+1, stride))]
+        if field == "precip_mm" and not compare:
+            for i, v in enumerate(fc):
+                if v is not None:
+                    body.append(p.strip(i+.25, i+.75, STROKES[0], top=p.y(v), bottom=p.y(0),
+                                        attrs="class='s-0'"))
+                    if v == 0:
+                        body.append(label(p.x(i),p.y(0)-4,"0","middle","class='s-0'"))
+        else:
+            body.append(p.line(fc, "s-0", stroke=STROKES[0], width=2.4))
+        if compare:
+            body.append(p.line(obs, "s-1", stroke=STROKES[1], width=2.4, dash="6 3"))
+        for i, r in enumerate(forecast):
+            stamp = daylab(r["date"])
+            body.append(label(p.x(i), p.y(0)+22, stamp, "middle"))
+            tip = f"{stamp} · {name} · EC 预报 " + (f"{number(fc[i],2)} {unit}" if fc[i] is not None else "缺报")
+            if compare:
+                tip += " · 站点实况 " + (f"{number(obs[i],2)} {unit}" if obs[i] is not None else "缺测")
+            else:
+                grade = r["grade"]
+                body.append("<g class='reveal'>" + p.strip(i,i+1,GRADE_COLORS[grade],top=264,bottom=290,
+                            attrs="stroke='var(--surface)'") + label(p.x(i),282,grade,"middle") + "</g>")
+            body.append(p.hit(i,tip, "" if compare else " · 扩散暂判 " + r["grade"], bottom=p.y(0) if compare else 290))
+        axis = f"纵轴为{name}（{unit}），范围 0–{p.ymax}。缺测处留空。"
+        key = ("wk_w3_pair_" if compare else "wk_w3_fc_") + field
+        choices.append((field, name, chart(key,p,title,"".join(body),names,
+                                           mobile_axis=axis, model_keys=True, dashes=["","6 3"])))
+    return wk_picker("选择气象要素", choices)
+
+
+def weather_quiz(days):
+    def dates(rows):
+        return "、".join(daylab(r["date"]) for r in rows) or "无"
+
+    bad = [r for r in days if r["grade"] == "较差"]
+    answer = dates(bad)
+    alternatives = dict.fromkeys([dates(r for r in days if r["bad"] == 1), answer,
+                                      dates(r for r in days if r["grade"] == "缺报")])
+    return quiz("wk_w3", "预报期内，哪几天扩散条件不利（暂判较差）？以下信号至少满足两项："
+                "风速 < 2 m/s、湿度 > 70 % 且降水 < 1 mm、边界层高度 < 500 m。缺测项不计。",
+                [(choice, choice == answer, "按同一天的有效预报要素数信号。") for choice in alternatives],
+                "扩散较差的日期为" + answer + "。" + " ".join(
+                    f"{daylab(r['date'])} 有 {r['bad']} 项不利信号。" for r in bad))
+
+
 def figs():
     fc, obs = WX["forecast"]["days"], WX["observed"]["days"]
     by_date = {r["date"]:r for r in fc}
@@ -144,21 +213,33 @@ def figs():
             history = " / ".join({True:"有",False:"无",None:"缺报"}[v] for v in n["history"])
         nodes.append([daylab(r["date"]), n["event"], fmt(r,"wind_ms"), fmt(r,"precip_mm"),
                       r["grade"], history])
-    comparisons = [[daylab(f["date"]),
-                    *(fmt(f,k)+" / "+fmt(o,k) for k in ("wind_ms","rh_pct","precip_mm","dt24_c")),
-                    f["grade"]+" / "+o["grade"]] for f,o in zip(fc,obs)]
+    comparisons = []
+    observations = {r["date"]: r for r in obs}
+    for f in fc:
+        o = observations.get(f["date"], {})
+        comparisons.append([daylab(f["date"]),
+                            *(fmt(f,k)+" / "+fmt(o,k) for k in ("wind_ms","rh_pct","precip_mm","dt24_c")),
+                            f["grade"]+" / "+o.get("grade","缺报")])
+    weather = weather_chart(fc)
+    daily_table = table(["日期","气温（℃）","风向（°）","风速（m/s）","湿度（%）","边界层（m）","降水（mm）",
+                         "变温（℃）","总云量（%）","主导系统"], [row[:-2] for row in daily])
+    verdict_table = table(["日期", "不利 / 有利", "暂判"], [[r[0], *r[-2:]] for r in daily])
     return [
         fig("图表一　气象形势图阅图示例", "六类要素及会商原文示例", "交付件", a2_maps(),
             "形势图需从气象业务系统截取。表内原文来自 2054 年 11 月会商，仅演示读图写法。", demo=True),
-        fig("图表二　关键节点表", "风、雨与静稳转折", "交付件",
-            table(["日期","节点信号","日均风速（m/s）","雨量（mm）","扩散暂判","近三次起报（雨量或同类信号）"],nodes),
-            PERIOD+"依次对比 21 日 08 时、20 时和 22 日 08 时的同一目标日。25 日小风高湿，29 日风速增大。对 30 日的预报，三次起报逐次调低风速和雨量，降水由明显减为弱。预计清除效果指风能否吹散污染、降水能否冲洗颗粒物；30 日风雨减弱，清除作用有限。日资料无法定位半日转折或确认冷空气过境。",out=True,sample=True),
-        fig("图表三　逐日要素与扩散条件", "逐日统计可用信号", "交付件",
-            table(["日期","气温（℃）","风向（°）","风速（m/s）","湿度（%）","边界层（m）","降水（mm）",
-                   "变温（℃）","总云量（%）","主导系统","不利 / 有利","暂判"],daily),
+        fig("图表二　EC 逐日预报与扩散条件", "切换要素，核对不利信号", "交付件",
+            weather + daily_table + weather_quiz(fc) + "<div class='wk_solution'>"+verdict_table+"</div>",
             PERIOD+"取 22 日晚 8 点前最近的一次预报。边界层高度均缺测，26 日负降水无效。缺日或缺前一日时不计算变温；扩散阈值为经验值，待本地统计核实。",out=True,sample=True),
-        fig("图表四　预报与实况对照", "每格为预报 / 实况", "复盘",
-            table(["日期","风速（m/s）","湿度（%）","降水（mm）","变温（℃）","扩散暂判"], comparisons),
-            PERIOD+"实况按自然日统计 24 个整点，降水求和，风、湿、温求均值。29 日风增强和弱降水报对，但风速偏大；24 日风增强空报。25 日静稳报对，弱降水空报；26、30、31 日漏报静稳。可比的 8 天中 4 天扩散档相同。这 8 天 EC 平均高估风速 0.61 m/s、低估湿度 10.28 个百分点。遇到预报小风、暂判“一般”的日子，要留意实况湿度升高后出现静稳。实况未见日均降温达 3 ℃，冷空气过境仍需形势图核实。",sample=True),
+        fig("图表三　关键节点表", "风、雨与静稳转折", "交付件",
+            "<p class='wk_before'>完成扩散条件练习后查看节点及其在近三次起报中的变化。</p><div class='wk_solution'>"
+            + table(["日期","节点信号","日均风速（m/s）","雨量（mm）","扩散暂判","近三次起报（雨量或同类信号）"],nodes)
+            + "</div>", PERIOD+"依次对比 21 日 08 时、20 时和 22 日 08 时的同一目标日。对 30 日的预报，三次起报逐次调低风速和雨量，降水由明显减为弱，预计清除作用有限。日资料无法定位半日转折或确认冷空气过境。",out=True,sample=True),
+        fig("图表四　当时的预报与实况对照", "同一要素按目标日配对", "复盘",
+            weather_chart(fc,obs) + table(["日期","风速（m/s）","湿度（%）","降水（mm）","变温（℃）"],
+                                         [row[:-1] for row in comparisons])
+            + "<div class='wk_solution'>"+table(["日期","扩散暂判（预报 / 实况）"],
+                                                 [[r[0],r[-1]] for r in comparisons])+"</div>",
+            PERIOD+"实线为预报，虚线为站点实况。实况按自然日统计 24 个整点，降水求和，风、湿、温求均值。"
+            "<span class='wk_solution'>29 日风增强和弱降水报对，但风速偏大；24 日风增强空报。25 日静稳报对，弱降水空报；26、30、31 日漏报静稳。可比的 8 天中 4 天扩散档相同。这 8 天 EC 平均高估风速 0.61 m/s、低估湿度 10.28 个百分点。</span>实况未见日均降温达 3 ℃，冷空气过境仍需形势图核实。",out=True,sample=True),
         fig("图表五　本地气象特征表（区域一）", "汇报气象时突出本地特点", "自用", a2_local(),
             "标“待补”的项目需用本地历史资料统计后填写。")]

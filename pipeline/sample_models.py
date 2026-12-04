@@ -83,6 +83,13 @@ def region_obs(package, date):
 
 def p2_result(models, role, method="roll24"):
     result = c.p2(models, role, method=method)
+    if role == "city":
+        result["timeline"] = {name: {k: row["hourly"][k] for k in ("times", "values")}
+                              for name, row in result["models"].items()}
+    else:   # 省级按 PM2.5 24 小时滑动均值判级
+        result["timeline"] = {name: {"times": row["rolling"]["times"],
+                                     "values": [None if v is None else c.rnd(v, 1) for v in row["rolling"]["values"]]}
+                              for name, row in result["models"].items()}
     for row in result["models"].values():
         for k in ("rolling", "hourly", "missing"):
             row.pop(k, None)
@@ -146,7 +153,20 @@ def november(package):
     result = dict(issue=issue, start=obs[0]["time"], end=obs[-1]["time"], warning=warning(package, "2054-11-28"))
     for key, role, method in [("city", "city", "roll24"), ("hour1", "city", "hour1"), ("prov", "prov", "roll24")]:
         r = c.p3(obs, models, "橙色", role, method=method)
-        del r["observed"]
+        observed = r.pop("observed")
+        if method == "roll24":
+            timeline = result.setdefault("timeline", {})
+            times = [(c.stamp(obs[-1]["time"]) + i*c.HOUR).strftime("%Y%m%d%H") for i in range(1, 73)]
+            series = {}
+            for name in r["models"]:
+                rows = [h for h in models[name]["hours"] if h["time"] > obs[-1]["time"]]
+                reported = {h["time"] for h in rows if any(c.number(h.get(p)) is not None for p in c.BP)}
+                joined = c.grid(obs + rows)
+                hourly = c.p2_hourly(joined) if role == "city" else c.rolling(joined)
+                values = dict(zip(hourly["times"], hourly["values"]))
+                series[name] = [values.get(t) if t in reported else None for t in times]
+            timeline[key] = dict(times=observed["times"][-12:] + times, observed=observed["values"][-12:],
+                                 forecast=series)
         result[key] = r
     return result
 

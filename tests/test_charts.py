@@ -7,6 +7,7 @@ from xml.etree import ElementTree as ET
 from pipeline import compute, sample_archive, sample_input, sample_models, sample_obs
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from chart_readings import reading_rows
 import charts
 from common import LV, daylab, hourlab
 from cards import d1, d2, p1, w1, w4
@@ -58,8 +59,8 @@ class CardFigures(unittest.TestCase):
         self.assertEqual(len(local), len(d1.HOURS))
         for rect, row in zip(local, d1.HOURS):
             self.assertIn(f"AQI {row['aqi']}　风速 {row['wind']} m/s　湿度 {row['rh']} %", rect.get("data-tip"))
-        city = svg_body(d1.city_chart()).findall(".//rect[@class='hit']")
-        self.assertEqual(len(city), len(d1.HOURS)*len(d1.NEAR))
+        city = reading_rows(d1.city_chart())
+        self.assertEqual([len(row) for row in city], [len(d1.HOURS)] * len(d1.NEAR))
         d2_hits = svg_body(d2.forecast_chart()).findall(".//rect[@class='hit']")
         self.assertEqual(len(d2_hits), 72)
         for i, hit in enumerate(d2_hits):

@@ -5,6 +5,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 
+from chart_readings import check_stripe
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -67,6 +68,16 @@ def visit(browser, directory, output, codes, width, baseline=False):
                     assert line.is_hidden()
                     button.click()
                     assert line.is_visible()
+                if svg.locator(".stripe-hit").count():
+                    check_stripe(chart,width)
+                    if width == 375:
+                        before = chart.locator(".readout").inner_text()
+                        chart.locator(".hour-step [data-step='1']").tap()
+                        assert chart.locator(".readout").inner_text() != before
+                        chart.locator(".hour-step [data-step='-1']").tap()
+                        assert chart.locator(".readout").inner_text() == before
+                    shot(chart, output / f"{code}-{index+1}-{width}.png")
+                    continue
                 hits = svg.locator(".hit")
                 hit = hits.nth(hits.count() // 2)
                 if width == 375:
@@ -164,6 +175,6 @@ if __name__ == "__main__":
             if args.baseline:
                 visit(browser, args.baseline, args.output, ["w4"], 1366, baseline=True)
             visit(browser, ROOT / "dist", args.output, ["w4", "d1", "d2", "w1", "p1"], 1366)
-            visit(browser, ROOT / "dist", args.output, ["d1", "d2", "w1", "p1"], 375)
+            visit(browser, ROOT / "dist", args.output, ["w4", "d1", "d2", "w1", "p1"], 375)
         finally:
             browser.close()

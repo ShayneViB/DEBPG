@@ -1,6 +1,7 @@
 """指令卡 M2：我们的预报准确率怎么样？"""
-from common import fig, gtable, load
-from pipeline.compute import rnd
+from charts import Plot, STROKES, label, mo_chart, mo_select, quiz
+from common import daylab, fig, gtable, load
+from pipeline.compute import m2_row, rnd
 from pipeline.sample_archive import MANUAL_TIMING
 
 DATA = load("sample_m2.json")
@@ -37,7 +38,7 @@ CARD = dict(
     lead="按统一口径算出一个阶段的预报准确率，报给领导或上级，并说明高在哪、低在哪。",
     deliver="阶段准确率统计",
     data_use=["历史预报存档", "空气质量实况"],
-    chart_use=["准确率统计表"],
+    chart_use=["三项准确率分组条形图", "范围未命中逐日条带", "准确率统计表"],
     internal="评估依据为总站预报字〔2020〕549 号附件 1 第五节（附件印刷第 2 页，PDF 第 4 页）。",
     says=["我们的预报准确率怎么样？", "这个月报得准不准？", "在全省排第几？"],
     wants=["三个数：级别、AQI 范围、首要污染物的准确率。", "和上个月、去年同期比是升是降。", "低的那一项低在哪里。"],
@@ -91,6 +92,70 @@ CARD = dict(
     skill_out="分时效的 N、三项准确率、偏高率、偏低率；污染时段单列；跨级预报占比；一段说明；需要人工复核的事项。",
 )
 
+def accuracy_chart():
+    measures = [("level", "级别"), ("aqi", "AQI 范围"), ("primary", "首污")]
+    p = Plot(len(GROUPS) * len(measures), 100, bottom=56)
+    body = p.grid(range(0, 101, 20)) + label(p.left, 20, "准确率（%）")
+    i = 0
+    for h, group in GROUPS.items():
+        for key, name in measures:
+            tip = [f"{h} 小时 · {name}准确率"]
+            for j, (subset, title) in enumerate([("all", "全部样本"), ("polluted", "污染日")]):
+                metric = group[subset][key]
+                tip.append(f"{title} {pct(metric)}（有效 {metric['n']} 天）")
+                if metric["pct"] is not None:
+                    body += p.strip(i + .15 + j * .35, i + .45 + j * .35, STROKES[j],
+                                    top=p.y(metric["pct"]), attrs=f"class='s-{j}'")
+            body += label(p.x(i), p.y(0) + 20, name, "middle") + p.hit(i, "　".join(tip))
+            i += 1
+        body += label(p.x(i - 2), p.height - 10, f"{h} 小时", "middle")
+    return mo_chart("mo_m2_accuracy", p, "三个时效的三项准确率", body, names=["全部样本", "污染日"],
+                    model_keys=True, mobile_axis="纵轴为准确率（0–100 %），各指标按各自有效样本计。")
+
+
+def miss_strip(h):
+    rows = sorted((r for r in DATA["rows"] if r["lead_h"] == h), key=lambda r: r["target_date"])
+    p = Plot(len(rows), 1, left=86)
+    body = label(p.left, 22, f"{h} 小时 AQI 范围预报")
+    tracks = [("偏高", 78), ("范围外", 145), ("偏低", 212)]
+    fixed = ""
+    for title, y in tracks:
+        attrs = "class='mo_before'" if title == "范围外" else "class='reveal'"
+        body += label(p.left - 8, y + 4, title, "end", attrs)
+        fixed += label(p.left - 8, y + 4, title, "end", attrs)
+        body += f"<line {attrs} x1='{p.left}' x2='{p.width - p.right}' y1='{y}' y2='{y}' stroke='var(--line2)'/>"
+    for i, row in enumerate(rows):
+        stamp, a = daylab(row["target_date"]), m2_row(row)
+        error = a["range_error"]
+        tip = f"{stamp}　实况 AQI {row['obs_aqi']}，评估范围 {a['assessment_lo']}–{a['assessment_hi']}"
+        after = ""
+        if error is None:
+            tip += "，资料不全"
+        elif error:
+            direction, y = tracks[0] if error < 0 else tracks[-1]
+            body += p.strip(i + .13, i + .87, STROKES[0], top=135, bottom=155, attrs="class='mo_before'")
+            body += p.strip(i + .13, i + .87, STROKES[0 if error < 0 else 1],
+                            top=y - 10, bottom=y + 10, attrs="class='reveal'")
+            after = f"，预报{direction}"
+        else:
+            tip += "，命中"
+        if i % 3 == 0:
+            body += label(p.x(i), p.height - 18, stamp, "middle")
+        body += p.hit(i, tip, after)
+    return mo_chart(f"mo_m2_miss{h}", p, f"{h} 小时范围未命中日期", body, fixed_rows=fixed,
+                    mobile_axis="答题前标出范围外日期，揭晓后上排为预报偏高、下排为预报偏低。")
+
+
+def miss_exercise():
+    counts = MISSES["优良日"]
+    high, low = counts["偏高"], counts["偏低"]
+    direction = "偏高" if high > low else "偏低" if low > high else "一样多"
+    fact = f"优良日范围未命中共 {high + low} 天，其中预报偏高 {high} 天、偏低 {low} 天。"
+    return quiz("mo_m2", "只看 72 小时预报、实况 AQI ≤ 100 且落在评估范围外的日期。实况低于下限算预报偏高，"
+                "高于上限算预报偏低。哪种情况更多？",
+                [(v, v == direction, "按实况与最近评估边界比较。") for v in ("偏低", "一样多", "偏高")], fact)
+
+
 def figs():
     rows = []
     for subset, label in (("all", "全月"), ("polluted", "污染日")):
@@ -102,7 +167,14 @@ def figs():
                 cells.append(f"{pct(metric)}（{metric['n']}）")
             rows.append("<tr>" + "".join(f"<td>{v}</td>" for v in cells) + "</tr>")
     return [fig("准确率统计表", "三个时效及污染日表现", "交付件",
-                gtable(["目标日", "时效（小时）", "样本数", "级别准确率", "AQI 范围准确率",
+                accuracy_chart() + gtable(["目标日", "时效（小时）", "样本数", "级别准确率", "AQI 范围准确率",
                         "首污准确率", "级别偏高率", "级别偏低率", "原报跨级占比"], rows),
                 "2054 年 1 月 1–31 日样板城市。括号内为该项有效分母。AQI 实况取城市日表，"
-                "污染日为 AQI >100。按总站预报字〔2020〕549 号附件 1 第五节判定。", out=True, sample=True)]
+                "污染日为 AQI >100。按总站预报字〔2020〕549 号附件 1 第五节判定。", out=True, sample=True),
+            fig("范围未命中的日期", "按评估范围核对偏差方向", "会商参考",
+                f"<div data-mo-preview='1 月提前一天的级别准确率为 {pct(DAY1['level'])}，"
+                f"AQI 范围准确率为 {pct(DAY1['aqi'])}。完成练习可查看未命中日的复盘结论。'></div>"
+                + mo_select("预报时效", "lead", [(h, h + " 小时") for h in ("72", "48", "24")])
+                + "".join(f"<div data-mo-lead='{h}'{' hidden' if h != 72 else ''}>{miss_strip(h)}</div>"
+                          for h in (72, 48, 24)) + miss_exercise(),
+                "2054 年 1/1–1/31，按目标日排列。点按日期查看实况及评估范围，空白日期结合读数核对。", sample=True)]

@@ -1,5 +1,9 @@
 """指令卡 M3：哪个模式更可信？"""
-from common import fig, gtable, load
+from html import escape
+from math import ceil
+
+from charts import Plot, label, mo_chart, mo_select, model_line, number, quiz
+from common import daylab, fig, gtable, load
 from pipeline.compute import rnd
 
 DATA = load("sample_m3.json")
@@ -23,7 +27,7 @@ CARD = dict(
     lead="用近两周的预报和实况给各模式打分，决定今天会商时主要参考谁。",
     deliver="主参考模式推荐",
     data_use=["多模式空气质量预报", "历史预报存档", "空气质量实况", "模式评估结果"],
-    chart_use=["模式评估指标表"],
+    chart_use=["模式评估指标对比图", "逐日预报与实况双线图", "模式评估指标表"],
     internal="要素产品清单动态择优、集合预报产品即基于此类评估。",
     says=["哪个模式更可信？", "今天该信哪个？", "这个模式为什么老是偏高？"],
     wants=["一个明确的推荐，以及推荐的理由。", "每个模式的脾气：偏高还是偏低，偏多少。", "不同污染物是否要参考不同的模式。"],
@@ -81,8 +85,87 @@ def format_value(value, digits):
     return "—" if value is None else f"{rnd(value, digits):.{digits}f}"
 
 
+def metric_chart(pollutant):
+    metrics = DATA["metrics"][pollutant]
+    refs = DATA["reference"][pollutant]
+    unit = "" if pollutant == "AQI" else " μg/m³"
+    magnitude = max(abs(row["nmb"]) for row in metrics.values() if row["nmb"] is not None)
+    limit = max(10, 10 * ceil(magnitude / 10))
+    rmse_max = max(row["rmse"] for row in metrics.values() if row["rmse"] is not None)
+    tracks = [("nmb", "NMB（%）", -limit, limit), ("rmse", f"RMSE{unit}", 0, max(10, 10 * ceil(rmse_max / 10))),
+              ("r", "相关系数 r", -1, 1)]
+    if pollutant == "AQI":
+        tracks.append(("hit", "级别命中率（%）", 0, 100))
+    p = Plot(len(tracks), 1, left=120, right=10)
+    body, fixed = "", ""
+    for j, (key, title, lo, hi) in enumerate(tracks):
+        mid = p.x(j)
+        span = p.step - 36
+        left = mid - span / 2
+        body += label(mid, 20, title, "middle")
+        body += label(left, 43, lo, "middle") + label(left + span, 43, hi, "middle")
+        if lo < 0:
+            body += label(mid, 43, "0", "middle")
+            body += f"<line x1='{mid}' x2='{mid}' y1='54' y2='262' stroke='var(--line2)'/>"
+        for i, (name, row) in enumerate(metrics.items()):
+            y = 68 + i * 32
+            if not j:
+                names = label(p.left - 8, y + 4, name, "end")
+                if name in refs:
+                    names += label(p.left - 8, y + 18, "主参考", "end", "class='reveal mo_ref'")
+                body += names
+                fixed += names
+            body += f"<line x1='{left}' x2='{left+span}' y1='{y}' y2='{y}' stroke='var(--line2)'/>"
+            value = row[key]
+            if value is not None:
+                x = left + span * (value - lo) / (hi - lo)
+                body += f"<circle cx='{x:.1f}' cy='{y}' r='4' fill='var(--ink)'/>"
+                if name in refs:
+                    body += f"<circle class='reveal' cx='{x:.1f}' cy='{y}' r='8' fill='none' stroke='var(--accent)' stroke-width='2'/>"
+            suffix = " %" if key in ("hit", "nmb") else unit if key == "rmse" else ""
+            body += p.hit(j, f"{name}　{title}　{number(value, 2)}{suffix}，有效 {row['N']} 天",
+                          "，主参考模式" if name in refs else "", top=y-14, bottom=y+14)
+    return mo_chart(f"mo_m3_score_{pollutant}", p, LABELS[pollutant] + "模式指标", body, fixed_rows=fixed,
+                    mobile_axis="每行一个模式，每列按各自刻度读点；级别命中率仅用于 AQI。")
+
+
+def daily_chart(pollutant, name):
+    rows = sorted((r for r in DATA["rows"] if r["pollutant"] == pollutant and r["model"] == name),
+                  key=lambda r: r["date"])
+    unit = "" if pollutant == "AQI" else " μg/m³"
+    peak = max(r[key] for r in rows for key in ("fc", "obs") if r[key] is not None)
+    step = max(10, ceil(peak / 50) * 10)
+    p = Plot(len(rows), step * 5)
+    body = p.grid(range(0, step * 5 + 1, step)) + label(p.left, 19, f"{name} · {LABELS[pollutant]}{unit}")
+    for j, key in enumerate(("fc", "obs")):
+        body += model_line(p, j, [r[key] for r in rows])
+    dates, readings = [], []
+    for i, r in enumerate(rows):
+        stamp = daylab(r["date"])
+        body += label(p.x(i), p.height - 15, stamp, "middle")
+        dates.append(stamp)
+        readings.append([number(r["fc"]), number(r["obs"])])
+    body += p.strip(0, len(rows), "transparent", attrs=f"class='stripe-hit' data-row='0' data-count='{len(rows)}'")
+    payload = dict(times=dates, formats=[f"{name} 预报 {{}}{unit}，实况 {{}}{unit}"],
+                   details=[], rows=[["", readings, [0]*len(rows), []]])
+    return mo_chart(f"mo_m3_daily_{pollutant}", p, name + "逐日预报与实况", body, readings=payload,
+                    names=["预报", "实况"], model_keys=True, mobile_axis=f"纵轴为 {LABELS[pollutant]}{unit}。")
+
+
+def reference_exercise():
+    refs = DATA["reference"]["AQI"]
+    answer = "、".join(refs)
+    options = sorted([answer] + [name for name in DATA["metrics"]["AQI"] if name not in refs][:3])
+    best = max(row["hit"] for row in DATA["metrics"]["AQI"].values() if not row["insufficient"])
+    return quiz("mo_m3", "按 AQI 规则，先取有效日数至少 7 天、与最高级别命中率相差不足 5 个百分点的模式，"
+                "再取其中 RMSE 最低者。主参考模式是哪一个？",
+                [(v, v == answer, "先比较级别命中率，再比较候选模式的 RMSE。") for v in options],
+                f"本期最高级别命中率为 {number(best)} %。候选中 {answer} 的 RMSE 最低，"
+                f"为 {number(DATA['metrics']['AQI'][refs[0]]['rmse'], 2)}。")
+
+
 def figs():
-    figures = []
+    panels = []
     for p, label in LABELS.items():
         headers = ["模式", "有效日数", "NMB（%）", "RMSE", "相关系数 r"]
         if p == "AQI":
@@ -96,10 +179,21 @@ def figs():
                 cells.extend([format_value(r["hit"], 1), r["polluted"]])
             elif p == "PM25":
                 cells.append(r["bias"] or "—")
-            rows.append("<tr>" + "".join(f"<td>{v}</td>" for v in cells) + "</tr>")
-        note = ("2054 年 1 月 17–31 日样板城市，目标日前一日 20 时起报。主参考模式为 "
-                + "、".join(DATA["reference"][p]) + "。"
-                + ("AQI 用 HJ 633—2026 计算模式值，实况沿用城市日表发布值。" if p == "AQI" else
-                   "浓度及 RMSE 单位为 μg/m³。"))
-        figures.append(fig(label + " 模式评估", "提前一天", "会商参考", gtable(headers, rows), note, out=True, sample=True))
-    return figures
+            reference = "主参考" if name in DATA["reference"][p] else "—"
+            rows.append("<tr>" + "".join(f"<td>{v}</td>" for v in cells)
+                        + f"<td class='mo_reference'>{reference}</td></tr>")
+        models = list(DATA["metrics"][p])
+        daily = mo_select("逐日对照模式", "model", [(name, name) for name in models])
+        daily += "".join(f"<div data-mo-model='{escape(name)}'{' hidden' if i else ''}>{daily_chart(p, name)}</div>"
+                         for i, name in enumerate(models))
+        ref = "、".join(DATA["reference"][p])
+        panels.append(f"<div data-mo-pollutant='{p}'{' hidden' if p != 'AQI' else ''}>"
+                      + metric_chart(p) + f"<p class='reveal'>主参考模式为 {ref}。</p>"
+                      + gtable(headers + ["<span class='mo_reference_title'>推荐结果</span>"], rows)
+                      + f"<div class='mo_models'>{daily}</div></div>")
+    return [fig("模式评估与逐日对照", "提前一天", "会商参考",
+                "<div data-mo-preview='本期比较 1/17–1/31 提前一天的预报，按 AQI、PM2.5 和臭氧分别选取参考模式。完成练习可查看推荐结果。'></div>"
+                + mo_select("评估指标", "pollutant", LABELS.items()) + "".join(panels) + reference_exercise(),
+                "样板城市 2054 年 1/17–1/31，目标日前一日 20 时起报。每列由左向右数值增加，"
+                "揭晓后带圈的点为主参考模式。AQI 实况沿用日表发布值，浓度及其 RMSE 单位为 μg/m³。",
+                out=True, sample=True)]

@@ -439,7 +439,7 @@ button.copy:hover{background:transparent;color:var(--ink)}
 .chart .lg[aria-pressed="false"]{color:var(--ink3);border-color:var(--line2);text-decoration:line-through}
 .chart .lg:hover{background:var(--sunk)}.chart .lg:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .chart svg .off{display:none}
-.chart svg polyline[class^="s-"]:hover{stroke:var(--ink);stroke-width:2.2}
+
 figure .reveal{display:none}figure.revealed .reveal{display:inline}
 .quiz{margin:14px 0 4px;padding:14px 16px;border:1px dashed var(--ink);border-radius:var(--r);background:var(--sunk)}
 .quiz h4{margin:0 0 6px;font-size:14px}.quiz p{margin:4px 0;font-size:14px;line-height:1.7}
@@ -452,8 +452,10 @@ figure .reveal{display:none}figure.revealed .reveal{display:inline}
 .figtool,.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
 .copyfig,.copysay{font:inherit;font-size:13px;padding:4px 14px;border:1px solid var(--ink);border-radius:var(--r);background:var(--surface);color:var(--ink);cursor:pointer}
 .copyfig:hover,.copysay:hover{background:var(--ink);color:var(--bg)}
-ul.tick>li{cursor:pointer;list-style:none;position:relative;padding-left:26px}
-ul.tick>li::before{content:"";position:absolute;left:0;top:.35em;width:14px;height:14px;border:1px solid var(--ink);border-radius:3px;background:var(--surface)}
+ul.tick>li{cursor:pointer;user-select:none}ul.tick>li:hover{background:var(--sunk)}
 ul.tick>li.done{color:var(--ink3)}ul.tick>li.done::before{background:var(--ink);box-shadow:inset 0 0 0 3px var(--surface)}
 .chart .cscroll{overflow-x:auto}.chart .cscroll svg{min-width:640px;display:block}
 .chart svg rect.after{fill-opacity:.6}
+.chart .swipe{display:none;font-size:12.5px;color:var(--ink3);margin:4px 0 0}
+@media (max-width:700px){.chart .swipe{display:block}}
+.chart .readout{font-size:13px;min-height:1.6em;margin:6px 0 0;color:var(--ink2)}

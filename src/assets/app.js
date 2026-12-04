@@ -1,4 +1,5 @@
 // ---------- 本地记录：身份、每张卡读到哪里。读写失败（隐私模式等）时不影响使用 ----------
+const E = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const store = {
   get(k, d) { try { const v = localStorage.getItem('debpg.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('debpg.' + k, JSON.stringify(v)); } catch (e) {} }
@@ -86,10 +87,7 @@ document.addEventListener('click', e => {
   const nx = t.closest('button.next');
   if (nx) { jump(+nx.dataset.go); return; }
   const c = t.closest('button.copy[data-for]');
-  if (c) {
-    const txt = document.getElementById(c.dataset.for).textContent;
-    navigator.clipboard.writeText(txt).then(() => { c.textContent = '已复制'; }, () => { c.textContent = '复制失败，请手动选中文本'; });
-  }
+  if (c) { const txt = document.getElementById(c.dataset.for).textContent; copyRich(E(txt), txt, c); }
 });
 function jump(i) { const s = visibleSteps(current)[i]; if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 function closeRail() { if (current) { const r = current.querySelector('.rail'); r.classList.remove('open'); r.querySelector('.rtoggle').setAttribute('aria-expanded', 'false'); } }
@@ -272,9 +270,24 @@ go();
 function flash(btn, text) { const t = btn.dataset.label || btn.textContent; btn.dataset.label = t; btn.textContent = text; setTimeout(() => { btn.textContent = t; }, 1600); }
 function copyRich(html, text, btn) {
   const done = () => flash(btn, '已复制'), fail = () => flash(btn, '复制失败，请手动选中');
+  const legacy = () => {   // 非 HTTPS 的内网地址没有剪贴板接口时，用选区复制，格式同样保留
+    const box = document.createElement('div');
+    box.contentEditable = 'true'; box.style.cssText = 'position:fixed;left:-9999px;top:0';
+    box.innerHTML = html; document.body.appendChild(box);
+    const r = document.createRange(); r.selectNodeContents(box);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+    sel.removeAllRanges(); box.remove(); ok ? done() : fail();
+  };
   if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
-    navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([text], { type: 'text/plain' }) })]).then(done, () => navigator.clipboard.writeText(text).then(done, fail));
-  } else if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, fail); else fail();
+    navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([text], { type: 'text/plain' }) })]).then(done, legacy);
+  } else legacy();
+}
+function forPaste(t) {   // 粘到 Word、PPT 时保留边框和底色
+  const c = t.cloneNode(true);
+  c.setAttribute('style', 'border-collapse:collapse;font-size:10.5pt');
+  c.querySelectorAll('th,td').forEach(x => { x.style.border = '1px solid #000'; x.style.padding = '2px 6px'; x.style.textAlign = 'center'; });
+  return c.outerHTML;
 }
 function tableText(t) { return [...t.rows].map(r => [...r.cells].map(c => c.innerText.replace(/\s+/g, ' ').trim()).join('\t')).join('\n'); }
 document.addEventListener('click', e => {
@@ -293,13 +306,15 @@ document.addEventListener('click', e => {
     op.classList.add('picked');
     fb.querySelector('.verdict').textContent = (op.dataset.ok === '1' ? '答对了。' : '再想想：') + op.dataset.fb;
     fb.hidden = false;
-    const fig = q.closest('figure'); if (fig) fig.classList.add('revealed');
+    const fig = q.closest('figure');
+    if (fig) { fig.classList.add('revealed'); const sc = fig.querySelector('.cscroll'); if (sc) sc.scrollTo({ left: sc.scrollWidth, behavior: 'smooth' }); }
     return;
   }
   const cf = t.closest('button.copyfig');
   if (cf) {
-    const fb = cf.closest('.fb'), tb = fb.querySelector('table');
-    if (tb) copyRich(tb.outerHTML, tableText(tb), cf); else copyRich(fb.innerHTML, fb.innerText, cf);
+    const fb = cf.closest('.fb'), tbs = [...fb.querySelectorAll('table')].filter(t => t.offsetParent !== null);
+    if (tbs.length) copyRich(tbs.map(forPaste).join('<p></p>'), tbs.map(tableText).join('\n\n'), cf);
+    else { const c = fb.cloneNode(true); c.querySelectorAll('.figtool,.note,button').forEach(x => x.remove()); copyRich(c.innerHTML, c.innerText.trim(), cf); }
     return;
   }
   const cs = t.closest('button.copysay');
@@ -319,3 +334,10 @@ document.addEventListener('click', e => {
 document.querySelectorAll('article').forEach(art => art.querySelectorAll('ul.tick').forEach((ul, k) => {
   const v = store.get('ticks:' + art.dataset.route + ':' + k, []); [...ul.children].forEach((li, i) => li.classList.toggle('done', !!v[i]));
 }));
+
+function readout(h) {
+  const fig = h.closest('figure'), out = fig.querySelector('.readout');
+  if (out) out.textContent = h.dataset.tip + (fig.classList.contains('revealed') && h.dataset.after ? h.dataset.after : '');
+}
+document.addEventListener('mouseover', e => { const h = e.target.closest && e.target.closest('svg .hit[data-tip]'); if (h) readout(h); });
+document.addEventListener('click', e => { const h = e.target.closest && e.target.closest('svg .hit[data-tip]'); if (h) readout(h); });

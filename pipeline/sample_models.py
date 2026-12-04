@@ -108,11 +108,22 @@ def january(package):
               and hour_key(r["operation_time"]) <= ISSUE}
     d2 = c.d2(models, manual)
     d2["daily_levels"] = {r["date"]: manual.get(r["date"]) for r in d2["rows"]}
+    # 与分时段表对齐：首日上午开始，到第四天清晨结束，夜间归开始日。
+    start = c.stamp(d2["rows"][0]["date"] + "06")
+    times = [(start + i*c.HOUR).strftime("%Y%m%d%H") for i in range(72)]
+    series = {}
+    for name in d2["rows"][0]["models"]:
+        values = {r["time"]: c.number(r.get("PM25")) for r in models[name]["hours"]}
+        series[name] = [values.get(t) for t in times]
+    d2["hourly"] = dict(times=times, models=series)
     p1 = c.p1(models)
+    observed = c.rolling(obs)
+    p1["observed"] = [dict(time=t, value=v) for t, v in zip(observed["times"][23:], observed["values"][23:])]
     for name, row in p1["models"].items():
         row["hours"] = c.hourly_pm25(models[name])["h"]
         row["peak_level"] = c.level(c.iaqi("PM25", row["rolling_peak"]["value"]))
-        row.pop("rolling")
+        rolling = row.pop("rolling")
+        row["moving_mean"] = dict(zip(rolling["times"], rolling["values"]))
         row.pop("levels")
     return dict(issue=ISSUE, warning=warning(package, "2054-01-22"), d2=d2, p1=p1, w4=w4,
                 obs_last=obs[-1], obs_pm25_24h=c.rolling(obs)["values"][-1],

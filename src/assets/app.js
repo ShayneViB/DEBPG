@@ -307,7 +307,16 @@ document.addEventListener('click', e => {
     fb.querySelector('.verdict').textContent = (op.dataset.ok === '1' ? '答对了。' : '再想想：') + op.dataset.fb;
     fb.hidden = false;
     const fig = q.closest('figure');
-    if (fig) { fig.classList.add('revealed'); const sc = fig.querySelector('.cscroll'); if (sc) sc.scrollTo({ left: sc.scrollWidth, behavior: 'smooth' }); }
+    if (fig) {
+      fig.classList.add('revealed');
+      const sc = fig.querySelector('.cscroll');
+      const mark = sc && sc.querySelector('.reveal');
+      if (mark && sc.scrollWidth > sc.clientWidth) {
+        const left = q.dataset.reveal === 'w4' ? sc.scrollWidth :
+          sc.scrollLeft + mark.getBoundingClientRect().left - sc.getBoundingClientRect().left - sc.clientWidth / 2;
+        sc.scrollTo({ left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      }
+    }
     return;
   }
   const cf = t.closest('button.copyfig');
@@ -336,7 +345,7 @@ document.querySelectorAll('article').forEach(art => art.querySelectorAll('ul.tic
 }));
 
 function readout(h) {
-  const fig = h.closest('figure'), out = fig.querySelector('.readout');
+  const fig = h.closest('figure'), out = h.closest('.chart').querySelector('.readout');
   if (out) out.textContent = h.dataset.tip + (fig.classList.contains('revealed') && h.dataset.after ? h.dataset.after : '');
 }
 document.addEventListener('mouseover', e => { const h = e.target.closest && e.target.closest('svg .hit[data-tip]'); if (h) readout(h); });

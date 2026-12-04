@@ -2,6 +2,8 @@
 """指令卡 P1：这轮污染什么时候来、多重、什么时候走？"""
 import math
 from datetime import datetime, timedelta
+import charts
+from pipeline.compute import BP, HOUR, stamp
 from common import lvtd, fig, gtable, daylab, load
 
 DATA = load("sample_models_january.json")
@@ -66,14 +68,14 @@ CARD = dict(
     lead="用逐小时预报把一次污染过程说清楚：起始、峰值、结束、持续多久。",
     deliver="过程要素表：起止时间、峰值、持续时长",
     data_use=["多模式空气质量预报", "气象形势预报", "污染气象诊断指数", "空气质量实况"],
-    chart_use=["多模式逐小时浓度曲线", "过程要素表"],
+    chart_use=["多模式逐小时浓度曲线", "PM2.5 滑动均值与过程起止", "过程要素表"],
     internal="要素产品清单逐小时多模式预报；佐证为气象形势与诊断指数。依据之一：中国环境监测总站《污染形势回顾交流》（区域业务交流材料）。",
     says=["这轮污染什么时候来？", "最重到什么程度？", "什么时候能走？"],
     wants=["三个时间点：开始、最重、结束，精确到半天。", "峰值有多高，是什么污染物。", "不同模式说法不一时，你倾向哪个。"],
     deliverables=[
         ("交付件一", "过程要素表", "起始时间、峰值时间、峰值浓度、结束时间、持续时长，各模式一行，加一行综合判断。"),
         ("交付件二", "一段过程描述", "三句话：何时起、何时最重、何时结束及原因。"),
-        ("备查", "逐小时曲线图", "各模式的小时浓度曲线，看起落是否同步。"),
+        ("备查", "逐小时曲线图", "对照小时浓度和滑动均值，核对模式起止是否同步。"),
     ],
     data=[
         ("多模式逐小时预报", "PM2.5、PM10、O3 等小时浓度，未来 7 天", "找起止和峰值", True, "基础版具备统计与集合模式"),
@@ -120,36 +122,96 @@ CARD = dict(
     skill_out="各模式小时峰值与滑动平均峰值；过程要素表（起始、峰值、结束、持续小时）；模式间时间差异；三句话过程描述；需要人工复核的事项。",
 )
 
-def b1_curve():
-    W, H, L, R, T, B = 880, 300, 46, 96, 28, 48
-    n = 168
-    ymax = 50 * math.ceil(max(r["hourly_peak"]["value"] for r in MODELS.values()) / 50)
-    x = lambda i: L + (W - L - R) * i / (n - 1)
-    y = lambda v: T + (H - T - B) * (1 - v / ymax)
-    s = ""
-    for v in range(0, ymax + 1, 50):
-        s += "<line x1='%d' x2='%d' y1='%.1f' y2='%.1f' stroke='var(--line2)'/><text x='%d' y='%.1f' text-anchor='end'>%d</text>" % (L, W - R, y(v), y(v), L - 8, y(v) + 4, v)
-    for d in range(7):
-        s += "<line x1='%.1f' x2='%.1f' y1='%d' y2='%d' stroke='var(--line)'/><text x='%.1f' y='%d' text-anchor='middle'>%s</text>" % (
-            x(d * 24), x(d * 24), T, H - B, x(d * 24 + 12), H - B + 17, daylab(DATA["w4"]["days"][d]["date"]))
-    s += "<text x='%d' y='12' text-anchor='end'>μg/m³</text><text x='%.1f' y='%d' text-anchor='middle'>日期（2054 年），每格 24 小时</text>" % (L - 8, (L + W - R) / 2, H - 6)
-    top = max(MODELS, key=lambda n: MODELS[n]["hourly_peak"]["value"])
+def process_chart(raw=False):
+    observed = {} if raw else {r["time"]: r["value"] for r in RESULT["observed"]}
+    series = {}
     for name, row in MODELS.items():
-        color = "var(--accent)" if name == top else "var(--ink3)"
-        points = []
-        for i, value in enumerate(row["hours"] + [-999]):
-            if value != -999:
-                points.append("%.1f,%.1f" % (x(i), y(value)))
-            elif points:
-                s += f"<polyline fill='none' stroke='{color}' points='{' '.join(points)}'><title>{name}</title></polyline>"
-                points = []
-    pk = MODELS[top]["hourly_peak"]
-    s += f"<text x='{x(pk['index'])}' y='{y(pk['value'])-6}'>{top} 峰值 {pk['value']:g}</text>"
-    return "<svg viewBox='0 0 %d %d' width='100%%' role='img' aria-label='各模式 PM2.5 小时浓度'>%s</svg>" % (W, H, s)
+        means = row["moving_mean"]
+        series[name] = dict(zip(means, (None if v == -999 else v for v in row["hours"]))) if raw else means
+    forecast = sorted(set().union(*series.values()))
+    start, end = stamp(min(observed) if observed else forecast[0]), stamp(forecast[-1])
+    times = [(start + i*HOUR).strftime("%Y%m%d%H") for i in range((end-start)//HOUR+1)]
+    thresholds = BP["PM25"][2:5]
+    peak = max(v for model in series.values() for v in model.values() if v is not None)
+    top = max(peak, *thresholds, *(v for v in observed.values() if v is not None))
+    ymax = 50 * math.ceil(top/50)
+    plot = charts.Plot(len(times), ymax, height=325, top=40, right=55)
+    s = charts.label(plot.left, 18, "PM2.5（μg/m³）") + plot.grid(range(0, ymax+1, 50))
+    if not raw:
+        for limit in thresholds:
+            y = plot.y(limit)
+            s += (f"<line x1='{plot.left}' x2='{plot.width-plot.right}' y1='{y:.1f}' y2='{y:.1f}' "
+                  "stroke='var(--ink3)' stroke-dasharray='4 3'/>") + charts.label(plot.width-plot.right+5, y+4, limit)
+        s += plot.line([observed.get(t) for t in times], stroke="var(--ink)", width=3)
+        s += plot.divider(times.index(DATA["issue"])+1)
+    for i, (name, values) in enumerate(series.items()):
+        s += charts.model_line(plot, i, [values.get(t) for t in times])
+        if raw:
+            continue
+        for key in ("start", "end"):
+            t = MODELS[name][key]
+            if not t:
+                continue
+            x, y = plot.x(times.index(t)), plot.y(values[t])
+            if key == "start":
+                s += (f"<circle class='s-{i}' cx='{x:.1f}' cy='{y:.1f}' r='3.5' fill='var(--surface)' "
+                      f"stroke='{charts.STROKES[i]}' stroke-width='2'/>")
+            else:
+                s += f"<rect class='s-{i}' x='{x-3:.1f}' y='{y-3:.1f}' width='6' height='6' fill='{charts.STROKES[i]}'/>"
+    sample = next((name for name, row in MODELS.items() if row["start"]), None)
+    if raw:
+        leader = max(MODELS, key=lambda name: MODELS[name]["hourly_peak"]["value"])
+        peak = MODELS[leader]["hourly_peak"]
+        x = plot.x(times.index(peak["time"]))
+        s += charts.label(x, plot.y(peak["value"])-7, f"{leader} 峰值 {peak['value']:g}", "middle",
+                          f"class='s-{list(MODELS).index(leader)}'")
+    elif sample:
+        sample_start = MODELS[sample]["start"]
+        x = plot.x(times.index(sample_start))
+        s += f"<g class='s-{list(MODELS).index(sample)}'><g class='reveal'><line x1='{x:.1f}' x2='{x:.1f}' y1='{plot.top}' y2='{plot.y(0):.1f}' stroke='var(--ink)'/>"
+        s += charts.label(x+5, plot.top-6, f"{sample} 起始 {when(sample_start)}") + "</g></g>"
+    for i, t in enumerate(times):
+        if t.endswith("00"):
+            s += charts.label(plot.x(i), plot.y(0)+22, daylab(t), "middle")
+        if t < forecast[0]:
+            detail = "实况滑动均值 " + charts.number(observed[t]) if t in observed else "起报后至预报首小时之间无记录"
+        else:
+            parts = []
+            for name, model in series.items():
+                event = ""
+                if not raw:
+                    event = "（起始）" if MODELS[name]["start"] == t else "（结束）" if MODELS[name]["end"] == t else ""
+                parts.append(f"{name} {charts.number(model.get(t))}{event}")
+            detail = "，".join(parts)
+        s += plot.hit(i, f"{charts.hour(t)}　{detail}　单位 μg/m³")
+    key = "p1-hourly" if raw else "p1"
+    return charts.chart(key, plot, "多模式小时浓度" if raw else "逐小时 PM2.5 滑动均值与过程起止", s, series, model_keys=True)
+
+
+def start_quiz():
+    name, row = next(((n, r) for n, r in MODELS.items() if r["start"]), next(iter(MODELS.items())))
+    start = row["start"]
+    first = min(row["moving_mean"])
+    peak = row["hourly_peak"]["time"]
+    times = sorted({t for t in (first, start, peak) if t})
+    if not start:
+        times.append(None)
+    limit = BP["PM25"][2]
+    if start:
+        value = charts.number(row["moving_mean"][start])
+        fact = f"{name} 在 {when(start)} 的有效滑动均值为 {value} μg/m³，首次高于 {limit}。按模式预报窗口判定，实际污染可能更早。"
+    else:
+        fact = f"{name} 预报序列未出现高于 {limit} μg/m³ 的有效滑动均值。"
+    return charts.quiz("p1", f"仅根据 {name} 的预报序列，最早能确认过程开始的是哪一刻？",
+                       [(when(t), t == start, "按预报内首个超线的有效滑动均值判定起点。") for t in times], fact)
 
 
 def figs():
-    return [fig("图表一　各模式 PM2.5 逐小时预报曲线", "看起落和峰值", "自用", b1_curve(),
-                NOTE + "单位 μg/m³，彩线表示小时峰值最高的模式。", sample=True),
+    obs = RESULT["observed"]
+    return [fig("图表一　PM2.5 滑动均值与过程起止", "比较各模式过程窗口", "自用", process_chart() + start_quiz(),
+                NOTE + f"左侧黑线为 {charts.hour(obs[0]['time'])} 至 {charts.hour(obs[-1]['time'])} 的已知实况滑动均值。"
+                "模式从自身首小时独立计算，窗口未满留空。横虚线对应 60、115、150 μg/m³。圆点为各模式起始，方点为已确认结束。", sample=True),
+            fig("逐小时预报　各模式 PM2.5 浓度", "核对小时峰值", "自用", process_chart(raw=True),
+                NOTE + "各线为原始小时浓度（μg/m³），点模式名可单独对照。", sample=True),
             fig("图表二　过程要素表", "按模式核对起止与持续时长", "交付件", b1_table(),
                 NOTE + "起始取预报序列首个超过 60 的有效滑动均值；首个可计算时刻以前的起点不能据此确定。", out=True, sample=True)]

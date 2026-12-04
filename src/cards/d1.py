@@ -1,7 +1,10 @@
 # -*- coding: utf-8 -*-
 """指令卡 D1：今天为什么这么高？（每日简报第 1 页）"""
+import math
+import charts
 from common import fig, gtable, load, lv, lvtd
 from pipeline.compute import d1_trend
+from pipeline.sample_obs import CALM_WIND_MS, HUMID_RH_PCT
 
 DATA = load("sample_d1.json")
 HOURS = DATA["hourly"]
@@ -84,12 +87,12 @@ CARD = dict(
     lead="每日简报的第 1 页：把过去 48 小时讲清楚——现在什么水平、什么时候升起来的、周边城市是不是也一样高、原因是什么。",
     deliver="过去 48 小时实况回顾和一句原因",
     data_use=["空气质量实况", "周边城市实况", "气象实况"],
-    chart_use=["过去 48 小时实况表", "周边城市逐时对比表"],
+    chart_use=["过去 48 小时 AQI 与气象实况图表", "多城市逐小时 AQI 热力带及对比表"],
     internal="版式依据：协作省份庚空气质量形势预测分析第 4–24 页“过去 48 小时空气质量实况”。",
     says=["今天怎么这么高？", "现在什么情况？", "昨晚是不是又污染了？", "周边是不是也这样？"],
     wants=["现在是什么级别、首要污染物是什么。", "从什么时候开始升的，还在升还是已经回落。", "一句能说出口的原因：天气、本地排放，还是外面传来的。"],
     deliverables=[
-        ("交付件一", "过去 48 小时实况表", "按 6 小时一段（或逐小时曲线）：AQI、PM2.5、首污，配风速、湿度。"),
+        ("交付件一", "过去 48 小时实况", "按 6 小时一段（或逐小时曲线）：AQI、PM2.5、首污，配风速、湿度。"),
         ("交付件二", "周边城市对比", "本市与相邻、上风向城市同时段的 AQI，看是不是同步升高。"),
         ("交付件三", "一句原因", "“昨天夜间到今天白天，受……影响，……，目前为……”。"),
     ],
@@ -153,9 +156,61 @@ def near_table():
             + gtable(["时刻", *NEAR], rows) + "</details>")
 
 
+def local_chart():
+    count = len(HOURS)
+    ymax = 50 * math.ceil(max(r["aqi"] for r in HOURS) / 50)
+    wind_max = max(1, math.ceil(max(r["wind"] for r in HOURS)))
+    aqi = charts.Plot(count, ymax, height=405, top=34, bottom=216)
+    met = charts.Plot(count, wind_max, height=405, top=242, bottom=42)
+    humidity = charts.Plot(count, 100, height=405, top=242, bottom=42)
+    s = charts.label(aqi.left, 17, "本市 AQI") + aqi.grid(range(0, ymax+1, 50))
+    s += charts.label(met.left, 224, "风速（m/s，左轴）") + charts.label(met.width-met.right, 224, "相对湿度（%，右轴）", "end")
+    s += met.grid(range(wind_max+1))
+    for v in (0, 25, 50, 75, 100):
+        s += charts.label(met.width-met.right+4, humidity.y(v)+4, v)
+    hits = []
+    for i, r in enumerate(HOURS):
+        if r["calm"]:
+            s += aqi.strip(i, i+1, "var(--ink3)", bottom=met.y(0), attrs="opacity='.13'")
+        s += aqi.bar(i, r["aqi"], fraction=.72)
+        if i % 6 == 0:
+            s += charts.label(met.x(i), met.y(0)+20, stamp(r["time"]), "middle")
+        tip = f"{stamp(r['time'])}　AQI {r['aqi']}　风速 {r['wind']} m/s　湿度 {r['rh']}%"
+        hits.append(aqi.hit(i, tip, "　静稳高湿" if r["calm"] else "　未满足静稳高湿条件", bottom=met.y(0)))
+    s += met.line([r["wind"] for r in HOURS], "s-0", stroke=charts.STROKES[0], width=2)
+    s += humidity.line([r["rh"] for r in HOURS], "s-1", stroke=charts.STROKES[1], dash="5 2", width=2)
+    calm = sum(r["calm"] for r in HOURS)
+    s += charts.label(aqi.width-aqi.right, 18, f"静稳高湿共 {calm} 小时", "end", "class='reveal'")
+    return charts.chart("d1", met, "本市逐小时 AQI、风速和湿度", s + "".join(hits), ("风速 · 实线", "湿度 · 虚线"))
+
+
+def calm_quiz():
+    total = sum(r["calm"] for r in HOURS)
+    counts = sorted({total, sum(r["wind"] < CALM_WIND_MS for r in HOURS), sum(r["rh"] > HUMID_RH_PCT for r in HOURS)})
+    fact = f"逐小时核对风速低于 {CALM_WIND_MS} m/s 且湿度高于 {HUMID_RH_PCT}% 的时刻，共 {total} 小时。"
+    return charts.quiz("d1", f"过去 {len(HOURS)} 小时里，有多少小时同时满足静稳和高湿条件？",
+                       [(f"{n} 小时", n == total, "两个条件须在同一小时满足。") for n in counts], fact)
+
+
+def city_chart():
+    plot = charts.Plot(len(HOURS), 1, height=58 + 27*len(NEAR), left=84, right=30, top=12, bottom=46)
+    s = ""
+    for j, (city, series) in enumerate(NEAR.items()):
+        top = plot.top + 27*j
+        s += charts.label(plot.left-8, top+17, city, "end")
+        for i, v in enumerate(series):
+            color = lv(v)[3] if v is not None else "var(--line2)"
+            s += plot.strip(i, i+1, color, top=top, bottom=top+24)
+            tip = f"{stamp(HOURS[i]['time'])}　{city}　" + (f"AQI {v}（{lv(v)[1]}）" if v is not None else "缺测")
+            s += plot.hit(i, tip, top=top, bottom=top+24)
+    for i in range(0, len(HOURS), 6):
+        s += charts.label(plot.x(i), plot.y(0)+20, stamp(HOURS[i]["time"]), "middle")
+    return charts.chart("d1-cities", plot, "多城市逐小时 AQI 国标色带", s, grade_legend=True)
+
+
 def figs():
     note = "样板城市橙色预警响应启动前及启动时刻，2054 年 1 月 22 日 19 时至 24 日 18 时。"
-    return [fig("图表一　过去 48 小时实况表", "六小时均值与逐小时气象线索", "交付件", past_table(),
-                note + "AQI 为数据库逐小时实况。PM2.5 单位 μg/m³，样板气象站风速单位 m/s、相对湿度单位 %。逐小时风速低于 1.5 且湿度高于 75% 标为静稳高湿。", out=True, sample=True),
-            fig("图表二　周边城市逐时对比", "同一小时逐城比较 AQI", "交付件", near_table(),
-                note + "格内为逐小时 AQI，缺少有效值时标为缺测。", out=True, sample=True)]
+    return [fig("图表一　过去 48 小时实况", "六小时均值与逐小时气象线索", "交付件", local_chart() + calm_quiz() + past_table(),
+                note + "上格 AQI 柱按级别上色，下格对照风速和湿度，灰色底纹为静稳高湿小时。AQI 为数据库逐小时实况。PM2.5 单位 μg/m³，样板气象站风速单位 m/s、相对湿度单位 %。逐小时风速低于 1.5 且湿度高于 75% 标为静稳高湿。", out=True, sample=True),
+            fig("图表二　周边城市逐时对比", "同一小时逐城比较 AQI", "交付件", city_chart() + near_table(),
+                note + "横向读各城变化，纵向对照同一小时。灰格为缺测，窗口开始时已超线的城市无法确认实际起涨先后。", out=True, sample=True)]
